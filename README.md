@@ -1,128 +1,123 @@
 # par2md
 
-`par2md` is a Python + Meson project template for small command-line apps.
-`par2md` is one **example app** in this template; more apps can be added in the same repository.
+Convert simple **parlang** (aka **packup**) outlines to Markdown todo lists.
 
-## Repository layout
-
-- `src/` - Python sources (`par2md.py` example app and `commons.py` shared helpers)
-- `tests/` - Python unit tests (`unittest`)
-- `debian/` - Debian packaging metadata
-- `po/` - gettext message catalogs
-- `man/` - AsciiDoc man page sources (`man/*.adoc`)
-- `meson.build` - install rules, tests, and helper targets
-
-## Example app: `par2md`
-
-`par2md` is a cat-like utility:
+## Usage
 
 ```bash
 par2md [OPTION]... [FILE]...
 ```
 
-- If no `FILE` is provided, it reads from `stdin`.
-- If a `FILE` is `-`, it reads from `stdin` at that position.
-- Output is written to `stdout`.
+- No `FILE`, or `FILE` is `-`: read stdin.
+- Default output: stdout (`-o FILE` to write a file).
 
-Supported options:
+### Nesting styles
 
-- `-v`, `--verbose`
-- `-q`, `--quiet`
-- `-h`, `--help`
-- `--version`
+**Indented** (auto-detected when lines are indented):
+
+```text
+Title
+
+Frontend Team (@frontend-team)
+    - Component library update
+    - Responsive design fixes
+
+QA Team (@qa-team)
+    1. Test plan creation
+    1. Automated test updates
+```
+
+**Nested** (parents separated by two blank lines):
+
+```text
+Title
+
+
+Frontend Team (@frontend-team)
+
+Component library update
+Responsive design fixes
+```
+
+Force a style with `--indented` or `--nested`.
+
+### Conversion rules
+
+- First childless paragraph → title heading
+- Parent with children → section heading + checkbox todos
+- `-t` / `--toc-offset N` (default `1`): title is `hN`, sections are `hN+1`
+- Numbered items like repeated `1.` are renumbered inside each section
+
+Example result:
+
+```markdown
+# Title
+
+## Frontend Team (@frontend-team)
+- [ ] Component library update
+- [ ] Responsive design fixes
+
+## QA Team (@qa-team)
+- [ ] 1. Test plan creation
+- [ ] 2. Automated test updates
+```
+
+### Options
+
+| Option | Meaning |
+| --- | --- |
+| `-t`, `--toc-offset N` | Title heading level (default 1) |
+| `--nested` / `--indented` | Force nesting style |
+| `-o`, `--output FILE` | Write to FILE |
+| `-x`, `--checked` | Emit `- [x]` instead of `- [ ]` |
+| `-v` / `-q` | Verbose / quiet |
+| `-h` / `--version` | Help / version |
+
+## Repository layout
+
+- `src/` — `par2md.py` CLI, `parlang.py` parser/converter, `commons.py` helpers
+- `tests/` — Python unit tests
+- `debian/` — Debian packaging
+- `po/` — gettext catalogs
+- `man/` — AsciiDoc man page
+- `meson.build` — build, install, tests
 
 ## Build and test
 
-### Build dependencies (Debian example)
-
 ```bash
 sudo apt install meson ninja-build python3 gettext asciidoctor
-```
-
-### Configure and build
-
-Use the absolute build directory `/build`:
-
-```bash
 meson setup /build
 ninja -C /build
-```
-
-### Run tests
-
-```bash
 meson test -C /build
 ```
 
-Meson runs `python3 -m unittest discover` against `tests/test_*.py`.
-
 ## i18n (gettext)
 
-`par2md` uses gettext translations under `po/` (`*.po` + generated `.mo` files).
-
-Par2md style recommends `po/LINGUAS` cover at least: **ar bn de es fr hi id it
-ja ko pt ru sv ta te th tr ur vi zh_CN zh_TW** (English is the msgid source;
-`zh-cn`/`zh-tw` map to `zh_CN`/`zh_TW`).
-
-- Installed runtime loads translations from system locale dir.
-- Dev runtime (`/build/par2md`) prefers project-local translations from `/build/po` if present.
-
-### Sync translation catalogs
-
-Use `posync` to update catalogs from current source strings:
+Catalogs live under `po/`. Sync with:
 
 ```bash
 ninja -C /build posync
 ```
 
-`posync` will:
-
-- add missing messages into each language from `po/LINGUAS`
-- remove obsolete messages no longer used in source
-
-### Build translation files
+Quick locale check:
 
 ```bash
-ninja -C /build
-```
-
-### Quick locale testing
-
-Prefer `LANGUAGE=<lang>` for predictable gettext selection in dev shells:
-
-```bash
-LANGUAGE=ja /build/par2md -h
 LANGUAGE=zh_CN /build/par2md -h
 ```
 
-`LANG=<lang>.<encoding>` may depend on whether that locale is generated on your system.
-
-## Install / symlink helpers
-
-Normal install:
+## Install
 
 ```bash
 meson install -C /build
-```
-
-Debug symlink workflow (under configured prefix):
-
-```bash
+# or debug symlinks:
 ninja -C /build install-symlinks
-ninja -C /build uninstall-symlinks
-```
-
-## Debian package
-
-```bash
-dpkg-buildpackage -us -uc
 ```
 
 ## License
 
 Copyright (C) 2026 Lenik <par2md@bodz.net>
 
-Licensed under **AGPL-3.0-or-later**.  
+Licensed under **AGPL-3.0-or-later**.
 This project explicitly opposes AI exploitation and AI hegemony, and rejects
-mindless MIT-style licensing and politically naive BSD-style licensing.  
+mindless MIT-style licensing and politically naive BSD-style licensing.
 See `LICENSE` for the full text and supplemental project terms.

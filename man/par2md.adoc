@@ -9,7 +9,7 @@ v{project-version}, {project-year}
 
 == Name
 
-par2md - concatenate files to standard output
+par2md - convert simple parlang outlines to Markdown
 
 == Synopsis
 
@@ -17,18 +17,54 @@ par2md - concatenate files to standard output
 
 == Description
 
-Copy each _FILE_ to standard output in order.
+Convert *simple parlang* (also known as *packup*) outline text to Markdown.
+The first childless paragraph becomes the document title; parent paragraphs
+with nested children become section headings; nested paragraphs become
+checkbox todo items.
+
 If _FILE_ is a single dash (*-*), read standard input at that position.
 If no _FILE_ is given, read standard input once.
+Output is written to standard output unless *--output* is given.
 
-*par2md* is similar in spirit to *cat*(1): it writes the concatenation of
-inputs to standard output.
+Two nesting styles are supported:
+
+*Indented*::
+  Children are indented under their parent. Parent groups are separated by a
+  blank line.
+
+*Nested*::
+  After each parent paragraph, a blank line introduces children separated by
+  single newlines. Parent groups are separated by two blank lines (three or
+  more newline characters).
+
+When neither *--nested* nor *--indented* is given, the style is auto-detected
+from the input (indentation wins when present).
+
+Leading list markers on items are normalized: `-` / `*` / `+` become checkbox
+todos; runs of `1.`-style numbers are renumbered in order inside each section.
 
 == Options
 
+*-t, --toc-offset* _N_::
+  Heading level used for the document title (default: *1*).
+  Section headings use level _N_+1.
+  For example, *--toc-offset 2* turns the title into an `h2` and sections into
+  `h3`.
+
+*--nested*::
+  Force nested (blank-line) hierarchy parsing.
+
+*--indented*::
+  Force indented hierarchy parsing.
+
+*-o, --output* _FILE_::
+  Write Markdown to _FILE_ instead of standard output.
+
+*-x, --checked*::
+  Emit checked todos (`- [x]`) instead of unchecked (`- [ ]`).
+
 *-v, --verbose*::
-  Print each file name (or ``standard input`` for *-*) to standard error
-  before copying that input.
+  Print each input name to standard error before converting.
   Repeat for more verbose logging.
 
 *-q, --quiet*::
@@ -48,6 +84,20 @@ inputs to standard output.
 
 *1*::
   An error occurred (invalid options, unreadable file, or I/O error).
+
+== Examples
+
+Convert an indented outline:
+
+----
+par2md tasks.par > tasks.md
+----
+
+Shift heading levels when embedding under another document's `h1`:
+
+----
+par2md -t 2 tasks.par
+----
 
 == Author
 

@@ -63,6 +63,16 @@ commons_mod = custom_target(
     install_dir: bindir,
 )
 
+parlang_mod = custom_target(
+    'parlang',
+    input: 'src/parlang.py',
+    output: 'parlang.py',
+    command: ['cp', '@INPUT@', '@OUTPUT@'],
+    build_by_default: true,
+    install: true,
+    install_dir: bindir,
+)
+
 install_data(
     'par2md.bash',
     install_dir: datadir / 'bash-completion' / 'completions',

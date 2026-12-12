@@ -1,127 +1,122 @@
 # par2md
 
-`par2md` 是一个 Python + Meson 命令行应用项目模板。  
-`par2md` 是此模板中的一个**示例应用**；同一仓库中可以继续添加更多应用。
+将简单的 **parlang**（又名 **packup**）大纲转换为 Markdown 待办列表。
 
-## 仓库结构
-
-- `src/` - Python 源码（示例 `par2md.py` 与共享辅助模块 `commons.py`）
-- `tests/` - Python 单元测试（`unittest`）
-- `debian/` - Debian 打包元数据
-- `po/` - gettext 翻译目录
-- `man/` - AsciiDoc man 页源文件（`man/*.adoc`）
-- `meson.build` - 安装、测试与辅助目标
-
-## 示例应用：`par2md`
-
-`par2md` 是一个类似 `cat` 的工具：
+## 用法
 
 ```bash
 par2md [OPTION]... [FILE]...
 ```
 
-- 如果未提供 `FILE`，则从 `stdin` 读取。
-- 如果某个 `FILE` 为 `-`，则在该位置从 `stdin` 读取。
-- 输出写入 `stdout`。
+- 无 `FILE`，或 `FILE` 为 `-`：从标准输入读取。
+- 默认输出到标准输出（`-o FILE` 写入文件）。
 
-支持的选项：
+### 嵌套风格
 
-- `-v`, `--verbose`
-- `-q`, `--quiet`
-- `-h`, `--help`
-- `--version`
+**缩进式**（出现缩进行时自动识别）：
+
+```text
+Title
+
+Frontend Team (@frontend-team)
+    - Component library update
+    - Responsive design fixes
+
+QA Team (@qa-team)
+    1. Test plan creation
+    1. Automated test updates
+```
+
+**嵌套式**（父段落之间空两行）：
+
+```text
+Title
+
+
+Frontend Team (@frontend-team)
+
+Component library update
+Responsive design fixes
+```
+
+可用 `--indented` 或 `--nested` 强制指定风格。
+
+### 转换规则
+
+- 第一个无子段落的段落 → 文档标题
+- 带有子项的父段落 → 章节标题 + 复选框待办
+- `-t` / `--toc-offset N`（默认 `1`）：标题为 `hN`，章节为 `hN+1`
+- 同一节内形如重复 `1.` 的编号项会按序重新编号
+
+示例结果：
+
+```markdown
+# Title
+
+## Frontend Team (@frontend-team)
+- [ ] Component library update
+- [ ] Responsive design fixes
+
+## QA Team (@qa-team)
+- [ ] 1. Test plan creation
+- [ ] 2. Automated test updates
+```
+
+### 选项
+
+| 选项 | 含义 |
+| --- | --- |
+| `-t`, `--toc-offset N` | 标题级别（默认 1） |
+| `--nested` / `--indented` | 强制嵌套风格 |
+| `-o`, `--output FILE` | 写入 FILE |
+| `-x`, `--checked` | 输出 `- [x]` 而非 `- [ ]` |
+| `-v` / `-q` | 详细 / 安静 |
+| `-h` / `--version` | 帮助 / 版本 |
+
+## 仓库布局
+
+- `src/` — `par2md.py` 命令行、`parlang.py` 解析/转换、`commons.py` 辅助
+- `tests/` — Python 单元测试
+- `debian/` — Debian 打包
+- `po/` — gettext 目录
+- `man/` — AsciiDoc 手册页
+- `meson.build` — 构建、安装与测试
 
 ## 构建与测试
 
-### 构建依赖（Debian 示例）
-
 ```bash
 sudo apt install meson ninja-build python3 gettext asciidoctor
-```
-
-### 配置并构建
-
-使用绝对构建目录 `/build`：
-
-```bash
 meson setup /build
 ninja -C /build
-```
-
-### 运行测试
-
-```bash
 meson test -C /build
 ```
 
-Meson 通过 `python3 -m unittest discover` 执行 `tests/test_*.py`。
+## 国际化（gettext）
 
-## i18n（gettext）
-
-`par2md` 使用 `po/` 下的 gettext 翻译文件（`*.po` 与生成的 `.mo` 文件）。
-
-Par2md 风格建议 `po/LINGUAS` 至少包含：**ar bn de es fr hi id it ja ko pt ru sv
-ta te th tr ur vi zh_CN zh_TW**（英文为 msgid 源语言；`zh-cn`/`zh-tw` 对应
-`zh_CN`/`zh_TW`）。
-
-- 安装后运行时从系统 locale 目录加载翻译。
-- 开发态运行（`/build/par2md`）若存在 `/build/po`，会优先使用项目内翻译资源。
-
-### 同步翻译词条
-
-使用 `posync` 从当前源码字符串同步词条：
+翻译文件在 `po/`。同步：
 
 ```bash
 ninja -C /build posync
 ```
 
-`posync` 会：
-
-- 为 `po/LINGUAS` 中每种语言补齐缺失消息
-- 移除源码中已不再使用的废弃消息
-
-### 构建翻译文件
+快速检查：
 
 ```bash
-ninja -C /build
-```
-
-### 快速测试语言
-
-建议优先使用 `LANGUAGE=<lang>`，在开发环境中选择更稳定：
-
-```bash
-LANGUAGE=ja /build/par2md -h
 LANGUAGE=zh_CN /build/par2md -h
 ```
 
-`LANG=<lang>.<encoding>` 是否生效取决于系统是否已生成对应 locale。
-
-## 安装 / 符号链接辅助命令
-
-常规安装：
+## 安装
 
 ```bash
 meson install -C /build
-```
-
-调试符号链接工作流（在已配置的安装前缀下）：
-
-```bash
+# 或调试符号链接：
 ninja -C /build install-symlinks
-ninja -C /build uninstall-symlinks
-```
-
-## Debian 打包
-
-```bash
-dpkg-buildpackage -us -uc
 ```
 
 ## 许可证
 
 Copyright (C) 2026 Lenik <par2md@bodz.net>
 
-采用 **AGPL-3.0-or-later** 许可。  
-本项目明确反对 AI 剥削与 AI 霸权，反对无脑 MIT 式许可证和政治愚蠢的 BSD 式许可证。  
-完整文本及项目补充条款见 `LICENSE`。
+以 **AGPL-3.0-or-later** 授权。
+本项目明确反对 AI 剥削与 AI 霸权，并拒绝无脑 MIT 式许可证和政治幼稚的 BSD 式许可证。
+完整文本与补充条款见 `LICENSE`。

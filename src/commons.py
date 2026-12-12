@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Lenik <par2md@bodz.net>
 # SPDX-License-Identifier: AGPL-3.0-or-later
-#
-# Template example: shared helpers live in src/commons.* (not a real module name).
-# In a concrete program, rename to something specific (e.g. stream_copy.py).
 
 from __future__ import annotations
 
@@ -11,7 +8,6 @@ import gettext
 import locale
 import os
 from pathlib import Path
-from typing import BinaryIO
 
 TEXT_DOMAIN = "par2md"
 
@@ -30,15 +26,12 @@ def init_i18n(argv0: str) -> gettext.NullTranslations:
     return trans
 
 
-def copy_stream(src: BinaryIO, dst: BinaryIO) -> None:
-    while True:
-        chunk = src.read(8192)
-        if not chunk:
-            return
-        dst.write(chunk)
-        dst.flush()
-
-
-def copy_file(path: str, out: BinaryIO) -> None:
-    with open(path, "rb") as fh:
-        copy_stream(fh, out)
+def program_version() -> str:
+    env = os.environ.get("PAR2MD_VERSION")
+    if env:
+        return env.strip().lstrip("v")
+    here = Path(__file__).resolve().parent
+    for candidate in (here / "VERSION", here.parent / "VERSION"):
+        if candidate.is_file():
+            return candidate.read_text(encoding="utf-8").splitlines()[0].strip().lstrip("v")
+    return "dev"

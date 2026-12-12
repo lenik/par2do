@@ -7,7 +7,7 @@
 Name:           par2md
 Version:        %{version}
 Release:        1%{?dist}
-Summary:        Meson-based CLI project template with example app
+Summary:        Convert simple parlang outlines to Markdown
 
 License:        AGPL-3.0-or-later
 URL:            https://github.com/lenik/par2md
@@ -23,9 +23,9 @@ BuildRequires:  asciidoctor
 Requires:       python3
 
 %description
-par2md is a template repository for small Python command-line utilities.
-It currently ships the par2md example application and Debian packaging
-metadata, and includes Python unittest integration.
+par2md converts simple parlang (packup) outline text into Markdown
+documents with section headings and checkbox todo items. It supports
+indented and nested outline styles, with optional heading level offset.
 
 %prep
 %setup -q -n %{name}-%{srcversion}

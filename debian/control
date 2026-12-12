@@ -12,7 +12,8 @@ Architecture: any
 Depends: 
     python3, 
     ${misc:Depends}
-Description: Meson-based CLI project template with example app
- par2md is a template repository for small Python command-line utilities.
- It currently ships the par2md example application and Debian packaging
- metadata, and includes Python unittest integration.
+Description: convert simple parlang outlines to Markdown
+ par2md converts simple parlang (packup) outline text into Markdown
+ documents with section headings and checkbox todo items. It supports
+ indented and nested outline styles, with optional heading level offset.
+
