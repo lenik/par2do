@@ -1,11 +1,11 @@
-# par2md
+# par2do
 
 Convert simple **parlang** (aka **packup**) outlines to Markdown todo lists.
 
 ## Usage
 
 ```bash
-par2md [OPTION]... [FILE]...
+par2do [OPTION]... [FILE]...
 ```
 
 - No `FILE`, or `FILE` is `-`: read stdin.
@@ -69,13 +69,14 @@ Example result:
 | `-t`, `--toc-offset N` | Title heading level (default 1) |
 | `--nested` / `--indented` | Force nesting style |
 | `-o`, `--output FILE` | Write to FILE |
+| `-p`, `--print` | Send result to `xprinter print` |
 | `-x`, `--checked` | Emit `- [x]` instead of `- [ ]` |
 | `-v` / `-q` | Verbose / quiet |
 | `-h` / `--version` | Help / version |
 
 ## Repository layout
 
-- `src/` — `par2md.py` CLI, `parlang.py` parser/converter, `commons.py` helpers
+- `src/` — `par2do.py` CLI, `parlang.py` parser/converter
 - `tests/` — Python unit tests
 - `debian/` — Debian packaging
 - `po/` — gettext catalogs
@@ -102,7 +103,7 @@ ninja -C /build posync
 Quick locale check:
 
 ```bash
-LANGUAGE=zh_CN /build/par2md -h
+LANGUAGE=zh_CN /build/par2do -h
 ```
 
 ## Install
@@ -115,7 +116,7 @@ ninja -C /build install-symlinks
 
 ## License
 
-Copyright (C) 2026 Lenik <par2md@bodz.net>
+Copyright (C) 2026 Lenik <par2do@bodz.net>
 
 Licensed under **AGPL-3.0-or-later**.
 This project explicitly opposes AI exploitation and AI hegemony, and rejects

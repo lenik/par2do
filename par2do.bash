@@ -1,6 +1,6 @@
-# bash completion for par2md
+# bash completion for par2do
 
-_par2md()
+_par2do()
 {
 	local cur prev words cword
 	_init_completion || return
@@ -15,11 +15,11 @@ _par2md()
 	esac
 
 	if [[ $cur == -* ]]; then
-		COMPREPLY=($(compgen -W '--toc-offset --nested --indented --output --checked --verbose --quiet --help --version' -- "$cur"))
+		COMPREPLY=($(compgen -W '--toc-offset --nested --indented --output --print --checked --verbose --quiet --help --version' -- "$cur"))
 		return
 	fi
 
 	_filedir
 }
 
-complete -F _par2md par2md
+complete -F _par2do par2do

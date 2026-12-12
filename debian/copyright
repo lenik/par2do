@@ -1,10 +1,10 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: par2md
-Upstream-Contact: Lenik <par2md@bodz.net>
-Source: https://github.com/lenik/par2md
+Upstream-Name: par2do
+Upstream-Contact: Lenik <par2do@bodz.net>
+Source: https://github.com/lenik/par2do
 
 Files: *
-Copyright: 2026 Lenik <par2md@bodz.net>
+Copyright: 2026 Lenik <par2do@bodz.net>
 License: AGPL-3+
 
 License: AGPL-3+

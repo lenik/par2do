@@ -7,8 +7,8 @@
 #   make -C packaging/win32 wix        # <pkg>-<ver>.msi
 #
 # If this host cannot build a target, packaging/lib/host.sh reads
-#   <project>/.config/par2md/<kind>.build-host
-#   $HOME/.config/par2md/<kind>.build-host
+#   <project>/.config/par2do/<kind>.build-host
+#   $HOME/.config/par2do/<kind>.build-host
 # (kind: mingw | innosetup | wix, then fallback win32).
 
 include ../lib/common.mk

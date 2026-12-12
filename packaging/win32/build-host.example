@@ -1,11 +1,11 @@
 # Example remote build hosts for packaging/win32 (copy, do not commit secrets).
 #
 # Lookup:
-#   <project>/.config/par2md/mingw.build-host
-#   <project>/.config/par2md/innosetup.build-host
-#   <project>/.config/par2md/wix.build-host
-#   <project>/.config/par2md/win32.build-host
-#   $HOME/.config/par2md/<same>
+#   <project>/.config/par2do/mingw.build-host
+#   <project>/.config/par2do/innosetup.build-host
+#   <project>/.config/par2do/wix.build-host
+#   <project>/.config/par2do/win32.build-host
+#   $HOME/.config/par2do/<same>
 #
 # Multiple stanzas (blank-line separated) are ssh ProxyJump hops.
 # Only the last host's build_dir / shell is used for the build.
@@ -22,5 +22,5 @@
 # shell: powershell
 # # shell: cmd
 # identity: ~/.ssh/winbuild
-# build_dir: C:/build/par2md
+# build_dir: C:/build/par2do
 # preserved: true

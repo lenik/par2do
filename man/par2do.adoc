@@ -1,19 +1,19 @@
-= par2md(1)
-Lenik <par2md@bodz.net>
+= par2do(1)
+Lenik <par2do@bodz.net>
 v{project-version}, {project-year}
 :doctype: manpage
 :manmanual: User Commands
-:mansource: par2md
+:mansource: par2do
 :man-linkstyle: blue R <>
 :nofooter:
 
 == Name
 
-par2md - convert simple parlang outlines to Markdown
+par2do - convert simple parlang outlines to Markdown
 
 == Synopsis
 
-*par2md* [_OPTION_]... [_FILE_]...
+*par2do* [_OPTION_]... [_FILE_]...
 
 == Description
 
@@ -60,6 +60,13 @@ todos; runs of `1.`-style numbers are renumbered in order inside each section.
 *-o, --output* _FILE_::
   Write Markdown to _FILE_ instead of standard output.
 
+*-p, --print*::
+  Send the Markdown result to the label printer by running
+  *xprinter print --scale fit* on a temporary `.md` file.
+  Requires *xprinter*(1) on ``PATH``.
+  Does not write Markdown to standard output; use *-o* if a file copy is
+  also needed.
+
 *-x, --checked*::
   Emit checked todos (`- [x]`) instead of unchecked (`- [ ]`).
 
@@ -90,13 +97,13 @@ todos; runs of `1.`-style numbers are renumbered in order inside each section.
 Convert an indented outline:
 
 ----
-par2md tasks.par > tasks.md
+par2do tasks.par > tasks.md
 ----
 
 Shift heading levels when embedding under another document's `h1`:
 
 ----
-par2md -t 2 tasks.par
+par2do -t 2 tasks.par
 ----
 
 == Author

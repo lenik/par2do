@@ -1,19 +1,25 @@
-Source: par2md
+Source: par2do
 Section: utils
 Priority: optional
-Maintainer: Lenik <par2md@bodz.net>
+Maintainer: Lenik <par2do@bodz.net>
 Build-Depends: debhelper-compat (= 13), meson, ninja-build, python3, gettext, asciidoctor
 Standards-Version: 4.6.0
-Homepage: https://github.com/lenik/par2md
+Homepage: https://github.com/lenik/par2do
 Rules-Requires-Root: no
 
-Package: par2md
+Package: par2do
 Architecture: any
-Depends: 
-    python3, 
+Depends:
+    python3,
     ${misc:Depends}
+Suggests: xprinter
+Replaces: par2md
+Conflicts: par2md
+Provides: par2md
 Description: convert simple parlang outlines to Markdown
- par2md converts simple parlang (packup) outline text into Markdown
+ par2do converts simple parlang (packup) outline text into Markdown
  documents with section headings and checkbox todo items. It supports
  indented and nested outline styles, with optional heading level offset.
+ The -p/--print option sends the result through xprinter(1).
+
 

@@ -5,8 +5,9 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import MagicMock, patch
 
-from par2md import main
+from par2do import main
 from parlang import NestMode, convert, detect_mode, parse_parlang, to_markdown
 
 
@@ -152,7 +153,7 @@ class CliTests(unittest.TestCase):
             path = Path(tmp) / "in.par"
             path.write_text(INDENTED_SAMPLE, encoding="utf-8")
             with redirect_stdout(buf):
-                rc = main(["par2md", str(path)])
+                rc = main(["par2do", str(path)])
         self.assertEqual(rc, 0)
         self.assertEqual(buf.getvalue(), EXPECTED_INDENTED)
 
@@ -161,7 +162,7 @@ class CliTests(unittest.TestCase):
             inp = Path(tmp) / "in.par"
             outp = Path(tmp) / "out.md"
             inp.write_text("Hi\n\nSec\n    one\n", encoding="utf-8")
-            rc = main(["par2md", "-o", str(outp), str(inp)])
+            rc = main(["par2do", "-o", str(outp), str(inp)])
             self.assertEqual(rc, 0)
             self.assertEqual(
                 outp.read_text(encoding="utf-8"),
@@ -175,6 +176,27 @@ class CliTests(unittest.TestCase):
         self.assertEqual([s.text for s in sections], ["A", "B"])
         md = to_markdown(sections)
         self.assertEqual(md, "# A\n\n## B\n")
+
+    def test_print_invokes_xprinter(self) -> None:
+        with TemporaryDirectory() as tmp:
+            inp = Path(tmp) / "in.par"
+            inp.write_text("Hi\n\nSec\n    one\n", encoding="utf-8")
+            buf = io.StringIO()
+            fake = MagicMock(returncode=0)
+            with (
+                patch("par2do.shutil.which", return_value="/usr/bin/xprinter"),
+                patch("par2do.subprocess.run", return_value=fake) as run,
+                redirect_stdout(buf),
+            ):
+                rc = main(["par2do", "-p", str(inp)])
+            self.assertEqual(rc, 0)
+            self.assertEqual(buf.getvalue(), "")
+            run.assert_called_once()
+            args = run.call_args[0][0]
+            self.assertEqual(args[0], "/usr/bin/xprinter")
+            self.assertEqual(args[1], "print")
+            self.assertEqual(args[2:4], ["--scale", "fit"])
+            self.assertTrue(args[4].endswith(".md"))
 
 
 if __name__ == "__main__":

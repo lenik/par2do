@@ -2,7 +2,7 @@
 # FreeBSD pkg: <pkg>-<ver>.pkg
 #
 # Native FreeBSD: meson + pkg create.
-# Other hosts: .config/par2md/freebsd.build-host
+# Other hosts: .config/par2do/freebsd.build-host
 
 include ../lib/common.mk
 
@@ -33,8 +33,8 @@ $(MANIFEST):
 		'version: $(VERSION)' \
 		'origin: devel/$(NAME)' \
 		'comment: Meson-based CLI' \
-		'www: https://github.com/lenik/par2md' \
-		'maintainer: par2md@bodz.net' \
+		'www: https://github.com/lenik/par2do' \
+		'maintainer: par2do@bodz.net' \
 		'prefix: /usr/local' \
 		'desc: Meson-based CLI package' \
 		> "$(MANIFEST)"

@@ -11,6 +11,6 @@ writes `packaging/macos/out/<pkg>-<ver>.pkg` via `pkgbuild`.
 On non-macOS hosts, use **gh-makerelease** with:
 
 ```
-<project>/.config/par2md/macos.build-host
-$HOME/.config/par2md/macos.build-host
+<project>/.config/par2do/macos.build-host
+$HOME/.config/par2do/macos.build-host
 ```

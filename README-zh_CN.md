@@ -1,11 +1,11 @@
-# par2md
+# par2do
 
 将简单的 **parlang**（又名 **packup**）大纲转换为 Markdown 待办列表。
 
 ## 用法
 
 ```bash
-par2md [OPTION]... [FILE]...
+par2do [OPTION]... [FILE]...
 ```
 
 - 无 `FILE`，或 `FILE` 为 `-`：从标准输入读取。
@@ -69,13 +69,14 @@ Responsive design fixes
 | `-t`, `--toc-offset N` | 标题级别（默认 1） |
 | `--nested` / `--indented` | 强制嵌套风格 |
 | `-o`, `--output FILE` | 写入 FILE |
+| `-p`, `--print` | 通过 `xprinter print` 打印结果 |
 | `-x`, `--checked` | 输出 `- [x]` 而非 `- [ ]` |
 | `-v` / `-q` | 详细 / 安静 |
 | `-h` / `--version` | 帮助 / 版本 |
 
 ## 仓库布局
 
-- `src/` — `par2md.py` 命令行、`parlang.py` 解析/转换、`commons.py` 辅助
+- `src/` — `par2do.py` 命令行、`parlang.py` 解析/转换
 - `tests/` — Python 单元测试
 - `debian/` — Debian 打包
 - `po/` — gettext 目录
@@ -102,7 +103,7 @@ ninja -C /build posync
 快速检查：
 
 ```bash
-LANGUAGE=zh_CN /build/par2md -h
+LANGUAGE=zh_CN /build/par2do -h
 ```
 
 ## 安装
@@ -115,7 +116,7 @@ ninja -C /build install-symlinks
 
 ## 许可证
 
-Copyright (C) 2026 Lenik <par2md@bodz.net>
+Copyright (C) 2026 Lenik <par2do@bodz.net>
 
 以 **AGPL-3.0-or-later** 授权。
 本项目明确反对 AI 剥削与 AI 霸权，并拒绝无脑 MIT 式许可证和政治幼稚的 BSD 式许可证。

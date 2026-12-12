@@ -1,5 +1,5 @@
 project(
-    'par2md',
+    'par2do',
     version: run_command(
         'sh',
         '-c', '''
@@ -21,7 +21,7 @@ project(
 )
 
 project_author = 'Lenik'
-project_email = 'par2md@bodz.net'
+project_email = 'par2do@bodz.net'
 project_year = 2026
 
 py = import('python').find_installation('python3')
@@ -37,10 +37,10 @@ pkgdocdir = datadir / 'doc' / meson.project_name()
 
 subdir('po')
 
-par2md_exe = custom_target(
-    'par2md',
-    input: 'src/par2md.py',
-    output: 'par2md',
+par2do_exe = custom_target(
+    'par2do',
+    input: 'src/par2do.py',
+    output: 'par2do',
     command: [
         py,
         '-c',
@@ -48,16 +48,6 @@ par2md_exe = custom_target(
         '@INPUT@',
         '@OUTPUT@',
     ],
-    build_by_default: true,
-    install: true,
-    install_dir: bindir,
-)
-
-commons_mod = custom_target(
-    'commons',
-    input: 'src/commons.py',
-    output: 'commons.py',
-    command: ['cp', '@INPUT@', '@OUTPUT@'],
     build_by_default: true,
     install: true,
     install_dir: bindir,
@@ -74,9 +64,9 @@ parlang_mod = custom_target(
 )
 
 install_data(
-    'par2md.bash',
+    'par2do.bash',
     install_dir: datadir / 'bash-completion' / 'completions',
-    rename: 'par2md',
+    rename: 'par2do',
 )
 
 install_data(
@@ -89,9 +79,9 @@ install_data(
 )
 
 custom_target(
-    'par2md-man',
-    input: 'man/par2md.adoc',
-    output: 'par2md.1',
+    'par2do-man',
+    input: 'man/par2do.adoc',
+    output: 'par2do.1',
     command: [
         asciidoctor,
         '-b', 'manpage',
@@ -113,7 +103,7 @@ test(
     args: ['-m', 'unittest', 'discover', '-s', (meson.project_source_root() / 'tests'), '-p', 'test_*.py'],
     env: [
         'PYTHONPATH=' + (meson.project_source_root() / 'src'),
-        'PAR2MD_LOCALEDIR=' + (meson.project_build_root() / 'po'),
+        'PAR2DO_LOCALEDIR=' + (meson.project_build_root() / 'po'),
     ],
 )
 
@@ -148,9 +138,9 @@ run_target(
             datadir="@2@"
             mandir="@3@"
             mkdir -p "$bindir" "$datadir/bash-completion/completions" "$mandir/man1"
-            sudo ln -sfn "@BUILD_ROOT@/par2md" "$bindir/par2md"
-            sudo ln -sfn "@BUILD_ROOT@/par2md.1" "$mandir/man1/par2md.1"
-            sudo ln -sfn "@SOURCE_ROOT@/par2md.bash" "$datadir/bash-completion/completions/par2md"
+            sudo ln -sfn "@BUILD_ROOT@/par2do" "$bindir/par2do"
+            sudo ln -sfn "@BUILD_ROOT@/par2do.1" "$mandir/man1/par2do.1"
+            sudo ln -sfn "@SOURCE_ROOT@/par2do.bash" "$datadir/bash-completion/completions/par2do"
             printf "Symlinks installed under %s\n" "$prefix"
         '''.format(get_option('prefix'), bindir, datadir, mandir),
     ],
@@ -165,7 +155,7 @@ run_target(
             bindir="@1@"
             datadir="@2@"
             mandir="@3@"
-            for p in "$bindir/par2md" "$mandir/man1/par2md.1" "$datadir/bash-completion/completions/par2md"
+            for p in "$bindir/par2do" "$mandir/man1/par2do.1" "$datadir/bash-completion/completions/par2do"
             do
                 if [ -L "$p" ]; then
                     sudo rm -f "$p"

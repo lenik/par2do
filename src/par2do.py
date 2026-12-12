@@ -1,22 +1,54 @@
 #!/usr/bin/env python3
-# Copyright (C) 2026 Lenik <par2md@bodz.net>
+# Copyright (C) 2026 Lenik <par2do@bodz.net>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
 import getopt
+import gettext
+import locale
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
+from pathlib import Path
 from typing import TextIO
 
-from commons import init_i18n, program_version
 from parlang import NestMode, convert
+
+TEXT_DOMAIN = "par2do"
+
+
+def init_i18n(argv0: str) -> gettext.NullTranslations:
+    locale.setlocale(locale.LC_ALL, "")
+
+    localedir = os.environ.get("PAR2DO_LOCALEDIR")
+    if not localedir and "/" in argv0:
+        build_po = Path(argv0).resolve().parent / "po"
+        if build_po.is_dir():
+            localedir = str(build_po)
+
+    trans = gettext.translation(TEXT_DOMAIN, localedir=localedir, fallback=True)
+    trans.install()
+    return trans
+
+
+def program_version() -> str:
+    env = os.environ.get("PAR2DO_VERSION")
+    if env:
+        return env.strip().lstrip("v")
+    here = Path(__file__).resolve().parent
+    for candidate in (here / "VERSION", here.parent / "VERSION"):
+        if candidate.is_file():
+            return candidate.read_text(encoding="utf-8").splitlines()[0].strip().lstrip("v")
+    return "dev"
 
 
 def usage(out: TextIO) -> None:
     out.write(
         _(
-            "Usage: par2md [OPTION]... [FILE]...\n"
+            "Usage: par2do [OPTION]... [FILE]...\n"
             "Convert simple parlang (packup) outlines to Markdown todo lists.\n"
             "With no FILE, or when FILE is -, read standard input.\n"
         )
@@ -30,6 +62,8 @@ def usage(out: TextIO) -> None:
     out.write(_("parse indented style (children indented under parents)\n"))
     out.write("  -o, --output FILE  ")
     out.write(_("write Markdown to FILE instead of standard output\n"))
+    out.write("  -p, --print        ")
+    out.write(_("print via `xprinter print --scale fit` (no Markdown on stdout)\n"))
     out.write("  -x, --checked      ")
     out.write(_("emit checked todos (- [x]) instead of unchecked (- [ ])\n"))
     out.write("  -v, --verbose      ")
@@ -47,11 +81,11 @@ def usage(out: TextIO) -> None:
             "indentation; otherwise nested blank-line grouping is used.\n"
         )
     )
-    out.write(_("Report bugs to: <{email}>\n").format(email="par2md@bodz.net"))
+    out.write(_("Report bugs to: <{email}>\n").format(email="par2do@bodz.net"))
 
 
 def version(out: TextIO) -> None:
-    out.write(f"par2md {program_version()}\n")
+    out.write(f"par2do {program_version()}\n")
     out.write(_("Copyright (C) {year} {author}\n").format(year=2026, author="Lenik"))
     out.write(_("License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"))
     out.write(_("This is free software: you are free to change and redistribute it.\n"))
@@ -77,19 +111,59 @@ def _read_input(path: str) -> str:
         return fh.read()
 
 
+def _print_markdown(program: str, markdown: str, verbose: int) -> int:
+    """Send markdown to the label printer via ``xprinter print``."""
+    xprinter = shutil.which("xprinter")
+    if not xprinter:
+        return _error(program, _("xprinter not found; install xprinter to use --print"))
+
+    tmp_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            suffix=".md",
+            prefix="par2do-",
+            delete=False,
+        ) as tmp:
+            tmp.write(markdown)
+            tmp_path = tmp.name
+        cmd = [xprinter, "print", "--scale", "fit", tmp_path]
+        if verbose > 0:
+            print(f"{program}: {' '.join(cmd)}", file=sys.stderr)
+        proc = subprocess.run(cmd, check=False)
+        if proc.returncode != 0:
+            return _error(
+                program,
+                _("xprinter print failed with exit status {status}").format(
+                    status=proc.returncode
+                ),
+            )
+    except OSError as e:
+        return _error(program, str(e))
+    finally:
+        if tmp_path is not None:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+    return 0
+
+
 def main(argv: list[str]) -> int:
     init_i18n(argv[0])
-    program = os.path.basename(argv[0]) or "par2md"
+    program = os.path.basename(argv[0]) or "par2do"
 
     try:
         opts, files = getopt.gnu_getopt(
             argv[1:],
-            "t:o:xvqh",
+            "t:o:pxvqh",
             [
                 "toc-offset=",
                 "nested",
                 "indented",
                 "output=",
+                "print",
                 "checked",
                 "verbose",
                 "quiet",
@@ -103,6 +177,7 @@ def main(argv: list[str]) -> int:
     toc_offset = 1
     mode = NestMode.AUTO
     out_path: str | None = None
+    do_print = False
     checked = False
     verbose = 0
 
@@ -134,6 +209,8 @@ def main(argv: list[str]) -> int:
             mode = NestMode.INDENTED
         elif opt in ("-o", "--output"):
             out_path = arg
+        elif opt in ("-p", "--print"):
+            do_print = True
         elif opt in ("-x", "--checked"):
             checked = True
 
@@ -159,6 +236,16 @@ def main(argv: list[str]) -> int:
     result = "\n".join(chunk.rstrip("\n") for chunk in chunks if chunk)
     if result:
         result += "\n"
+
+    if do_print:
+        # -p prints via xprinter; do not emit Markdown on stdout.
+        if out_path is not None and out_path != "-":
+            try:
+                with open(out_path, "w", encoding="utf-8") as fh:
+                    fh.write(result)
+            except OSError as e:
+                return _error(program, str(e))
+        return _print_markdown(program, result, verbose)
 
     if out_path is None or out_path == "-":
         sys.stdout.write(result)

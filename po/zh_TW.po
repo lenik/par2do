@@ -1,98 +1,116 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: par2md\n"
+"Project-Id-Version: par2do\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 21:41+0800\n"
+"POT-Creation-Date: 2026-12-12 23:28+0800\n"
 "Language: zh_TW\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/par2md.py:19
+#: src/par2do.py:51
 msgid ""
-"Usage: par2md [OPTION]... [FILE]...\n"
+"Usage: par2do [OPTION]... [FILE]...\n"
 "Convert simple parlang (packup) outlines to Markdown todo lists.\n"
 "With no FILE, or when FILE is -, read standard input.\n"
-msgstr "用法：par2md [選項]... [檔案]...\n將簡單的 parlang（packup）大綱轉換為 Markdown 待辦清單。\n若未提供檔案，或檔案為 -，則從標準輸入讀取。\n"
+msgstr ""
+"用法：par2do [選項]... [檔案]...\n"
+"將簡單的 parlang（packup）大綱轉換為 Markdown 待辦清單。\n"
+"若未提供檔案，或檔案為 -，則從標準輸入讀取。\n"
 
-#: src/par2md.py:26
+#: src/par2do.py:58
 msgid "heading level for the title (default: 1); sections use N+1\n"
 msgstr "文件標題的層級（預設：1）；章節使用 N+1\n"
 
-#: src/par2md.py:28
+#: src/par2do.py:60
 msgid "parse nested style (parents separated by 3+ newlines)\n"
 msgstr "解析巢狀風格（父段落之間空兩行以上）\n"
 
-#: src/par2md.py:30
+#: src/par2do.py:62
 msgid "parse indented style (children indented under parents)\n"
 msgstr "解析縮排風格（子項縮排在父段落之下）\n"
 
-#: src/par2md.py:32
+#: src/par2do.py:64
 msgid "write Markdown to FILE instead of standard output\n"
 msgstr "將 Markdown 寫入 FILE 而非標準輸出\n"
 
-#: src/par2md.py:34
+#: src/par2do.py:66
+msgid "print via `xprinter print --scale fit` (no Markdown on stdout)\n"
+msgstr "透過 `xprinter print --scale fit` 列印（不向標準輸出寫 Markdown）\n"
+
+#: src/par2do.py:68
 msgid "emit checked todos (- [x]) instead of unchecked (- [ ])\n"
 msgstr "輸出已勾選待辦（- [x]）而非未勾選（- [ ]）\n"
 
-#: src/par2md.py:36
+#: src/par2do.py:70
 msgid "repeat for more verbose loggings\n"
 msgstr "重複使用以顯示更多詳細日誌\n"
 
-#: src/par2md.py:38
+#: src/par2do.py:72
 msgid "show less logging messages\n"
 msgstr "顯示較少的日誌訊息\n"
 
-#: src/par2md.py:40
+#: src/par2do.py:74
 msgid "display this help and exit\n"
 msgstr "顯示此說明並結束\n"
 
-#: src/par2md.py:42
+#: src/par2do.py:76
 msgid "output version information and exit\n"
 msgstr "輸出版本資訊並結束\n"
 
-#: src/par2md.py:46
+#: src/par2do.py:80
 msgid ""
 "By default the nesting style is auto-detected: indented input uses\n"
 "indentation; otherwise nested blank-line grouping is used.\n"
 msgstr "預設自動偵測巢狀風格：有縮排則用縮排式，否則用空行分組的巢狀式。\n"
 
-#: src/par2md.py:50
+#: src/par2do.py:84
+#, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "回報問題至：<{email}>\n"
 
-#: src/par2md.py:55
+#: src/par2do.py:89
+#, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "著作權所有 (C) {year} {author}\n"
 
-#: src/par2md.py:56
+#: src/par2do.py:90
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "授權 AGPL-3.0-or-later：<https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/par2md.py:57
+#: src/par2do.py:91
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "這是自由軟體：你可以自由修改並再散布。\n"
 
-#: src/par2md.py:58
+#: src/par2do.py:92
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "本專案反對 AI 剝削與 AI 霸權。\n"
 
-#: src/par2md.py:61
+#: src/par2do.py:95
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "本專案反對無腦 MIT 式授權與政治愚蠢 BSD 式授權。\n"
 
-#: src/par2md.py:65
+#: src/par2do.py:99
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "在法律允許範圍內，不提供任何保證。\n"
 
-#: src/par2md.py:124
+#: src/par2do.py:118
+msgid "xprinter not found; install xprinter to use --print"
+msgstr "找不到 xprinter；請安裝 xprinter 後再使用 --print"
+
+#: src/par2do.py:138
+#, python-brace-format
+msgid "xprinter print failed with exit status {status}"
+msgstr "xprinter print 失敗，結束狀態 {status}"
+
+#: src/par2do.py:199
 #, python-brace-format
 msgid "invalid toc-offset: {value}"
 msgstr "無效的 toc-offset：{value}"
 
-#: src/par2md.py:126
+#: src/par2do.py:201
 msgid "toc-offset must be >= 1"
 msgstr "toc-offset 必須 >= 1"
 
-#: src/par2md.py:129 src/par2md.py:133
+#: src/par2do.py:204 src/par2do.py:208
 msgid "cannot combine --nested and --indented"
 msgstr "不能同時使用 --nested 與 --indented"

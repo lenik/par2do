@@ -5,14 +5,14 @@
 %{!?srcversion:%global srcversion %{version}}
 %global debug_package %{nil}
 
-Name:           par2md
+Name:           par2do
 Version:        %{version}
 Release:        1%{?dist}
 Summary:        convert simple parlang outlines to Markdown
 
 License:        AGPL-3.0-or-later
-URL:            https://github.com/lenik/par2md
-Packager:       Lenik <par2md@bodz.net>
+URL:            https://github.com/lenik/par2do
+Packager:       Lenik <par2do@bodz.net>
 Source0:        %{name}-%{srcversion}.tar.xz
 BuildArch:      noarch
 
@@ -25,7 +25,7 @@ BuildRequires:  asciidoctor
 Requires:       python3
 
 %description
-par2md converts simple parlang (packup) outline text into Markdown
+par2do converts simple parlang (packup) outline text into Markdown
 documents with section headings and checkbox todo items. It supports
 indented and nested outline styles, with optional heading level offset.
 
@@ -47,15 +47,14 @@ meson compile -C build
 meson install -C build --destdir=%{buildroot}
 
 %files
-%{_bindir}/par2md
-%{_bindir}/commons.py
+%{_bindir}/par2do
 %{_bindir}/parlang.py
-%{_datadir}/bash-completion/completions/par2md
-%{_mandir}/man1/par2md.1*
+%{_datadir}/bash-completion/completions/par2do
+%{_mandir}/man1/par2do.1*
 %{_datadir}/doc/%{name}/
-%{_datadir}/locale/*/LC_MESSAGES/par2md.mo
+%{_datadir}/locale/*/LC_MESSAGES/par2do.mo
 
 %changelog
-* Thu Aug 20 2026 Lenik <par2md@bodz.net>
+* Thu Aug 20 2026 Lenik <par2do@bodz.net>
 - Align spec with debian/control (Meson, AGPL-3.0-or-later).
 - Version comes from `zfr version`, the same method meson.build uses.

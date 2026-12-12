@@ -1,98 +1,116 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: par2md\n"
+"Project-Id-Version: par2do\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 21:41+0800\n"
+"POT-Creation-Date: 2026-12-12 23:28+0800\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/par2md.py:19
+#: src/par2do.py:51
 msgid ""
-"Usage: par2md [OPTION]... [FILE]...\n"
+"Usage: par2do [OPTION]... [FILE]...\n"
 "Convert simple parlang (packup) outlines to Markdown todo lists.\n"
 "With no FILE, or when FILE is -, read standard input.\n"
-msgstr "Aufruf: par2md [OPTION]... [DATEI]...\nWandelt einfache Parlang-/Packup-Gliederungen in Markdown-Todo-Listen um.\nOhne DATEI, oder wenn DATEI -, von der Standardeingabe lesen.\n"
+msgstr ""
+"Aufruf: par2do [OPTION]... [DATEI]...\n"
+"Wandelt einfache Parlang-/Packup-Gliederungen in Markdown-Todo-Listen um.\n"
+"Ohne DATEI, oder wenn DATEI -, von der Standardeingabe lesen.\n"
 
-#: src/par2md.py:26
+#: src/par2do.py:58
 msgid "heading level for the title (default: 1); sections use N+1\n"
 msgstr "Überschriftsebene für den Titel (Standard: 1); Abschnitte nutzen N+1\n"
 
-#: src/par2md.py:28
+#: src/par2do.py:60
 msgid "parse nested style (parents separated by 3+ newlines)\n"
 msgstr "verschachtelten Stil parsen (Eltern durch 3+ Zeilenumbrüche getrennt)\n"
 
-#: src/par2md.py:30
+#: src/par2do.py:62
 msgid "parse indented style (children indented under parents)\n"
 msgstr "eingerückten Stil parsen (Kinder unter Eltern eingerückt)\n"
 
-#: src/par2md.py:32
+#: src/par2do.py:64
 msgid "write Markdown to FILE instead of standard output\n"
 msgstr "Markdown in DATEI statt auf die Standardausgabe schreiben\n"
 
-#: src/par2md.py:34
+#: src/par2do.py:66
+msgid "print via `xprinter print --scale fit` (no Markdown on stdout)\n"
+msgstr "mit `xprinter print --scale fit` drucken (kein Markdown auf stdout)\n"
+
+#: src/par2do.py:68
 msgid "emit checked todos (- [x]) instead of unchecked (- [ ])\n"
 msgstr "erledigte Todos (- [x]) statt offener (- [ ]) ausgeben\n"
 
-#: src/par2md.py:36
+#: src/par2do.py:70
 msgid "repeat for more verbose loggings\n"
 msgstr "wiederholen fuer ausfuehrlichere Protokollmeldungen\n"
 
-#: src/par2md.py:38
+#: src/par2do.py:72
 msgid "show less logging messages\n"
 msgstr "weniger Protokollmeldungen anzeigen\n"
 
-#: src/par2md.py:40
+#: src/par2do.py:74
 msgid "display this help and exit\n"
 msgstr "diese Hilfe anzeigen und beenden\n"
 
-#: src/par2md.py:42
+#: src/par2do.py:76
 msgid "output version information and exit\n"
 msgstr "Versionsinformationen anzeigen und beenden\n"
 
-#: src/par2md.py:46
+#: src/par2do.py:80
 msgid ""
 "By default the nesting style is auto-detected: indented input uses\n"
 "indentation; otherwise nested blank-line grouping is used.\n"
 msgstr "Standardmäßig wird der Nestungsstil erkannt: bei Einrückung der eingerückte Stil, sonst die verschachtelte Leerzeilen-Gruppierung.\n"
 
-#: src/par2md.py:50
+#: src/par2do.py:84
+#, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "Fehler melden an: <{email}>\n"
 
-#: src/par2md.py:55
+#: src/par2do.py:89
+#, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "Copyright (C) {year} {author}\n"
 
-#: src/par2md.py:56
+#: src/par2do.py:90
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "Lizenz AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/par2md.py:57
+#: src/par2do.py:91
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "Dies ist freie Software: Sie duerfen sie aendern und weitergeben.\n"
 
-#: src/par2md.py:58
+#: src/par2do.py:92
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "Dieses Projekt lehnt KI-Ausbeutung und KI-Hegemonie ab.\n"
 
-#: src/par2md.py:61
+#: src/par2do.py:95
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "Dieses Projekt lehnt gedankenlose MIT-artige Lizenzen und politisch naive BSD-artige Lizenzen ab.\n"
 
-#: src/par2md.py:65
+#: src/par2do.py:99
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "Es gibt KEINE GARANTIE, soweit gesetzlich zulaessig.\n"
 
-#: src/par2md.py:124
+#: src/par2do.py:118
+msgid "xprinter not found; install xprinter to use --print"
+msgstr "xprinter nicht gefunden; für --print xprinter installieren"
+
+#: src/par2do.py:138
+#, python-brace-format
+msgid "xprinter print failed with exit status {status}"
+msgstr "xprinter print fehlgeschlagen mit Exit-Status {status}"
+
+#: src/par2do.py:199
 #, python-brace-format
 msgid "invalid toc-offset: {value}"
 msgstr "ungültiger toc-offset: {value}"
 
-#: src/par2md.py:126
+#: src/par2do.py:201
 msgid "toc-offset must be >= 1"
 msgstr "toc-offset muss >= 1 sein"
 
-#: src/par2md.py:129 src/par2md.py:133
+#: src/par2do.py:204 src/par2do.py:208
 msgid "cannot combine --nested and --indented"
 msgstr "--nested und --indented können nicht kombiniert werden"

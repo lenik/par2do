@@ -1,4 +1,13 @@
-par2md (0.0.2) unstable; urgency=medium
+par2do (0.0.3) unstable; urgency=medium
+
+  * Rename package and repository from par2md to par2do.
+  * Add -p/--print to send Markdown through `xprinter print --scale fit`
+    without writing Markdown to stdout.
+  * Drop unused commons.py helper module from the install set.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Sat, 12 Dec 2026 23:20:00 +0800
+
+par2do (0.0.2) unstable; urgency=medium
 
   * Convert simple parlang/packup outlines to Markdown todo lists.
   * Support nested and indented styles with auto-detect, --toc-offset,
@@ -6,7 +15,7 @@ par2md (0.0.2) unstable; urgency=medium
 
  -- Lenik (谢继雷) <lenik@bodz.net>  Sat, 12 Dec 2026 22:03:00 +0800
 
-par2md (0.0.1) unstable; urgency=medium
+par2do (0.0.1) unstable; urgency=medium
 
   * Initial release
 

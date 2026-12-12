@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # stub — align with debian/control and Meson install
-pkgname=par2md
+pkgname=par2do
 pkgver=0.0.0
 pkgrel=1
 pkgdesc="Meson-based CLI template"
 arch=('any')
-url="https://github.com/lenik/par2md"
+url="https://github.com/lenik/par2do"
 license=('AGPL-3.0-or-later')
 depends=('bash')
 makedepends=('meson' 'ninja' 'asciidoctor')
