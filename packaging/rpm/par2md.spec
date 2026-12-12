@@ -3,16 +3,18 @@
 # srcversion is the unsanitized Meson/git version and names the tarball.
 %{!?version:%global version 0.0.0}
 %{!?srcversion:%global srcversion %{version}}
+%global debug_package %{nil}
 
 Name:           par2md
 Version:        %{version}
 Release:        1%{?dist}
-Summary:        Convert simple parlang outlines to Markdown
+Summary:        convert simple parlang outlines to Markdown
 
 License:        AGPL-3.0-or-later
 URL:            https://github.com/lenik/par2md
 Packager:       Lenik <par2md@bodz.net>
 Source0:        %{name}-%{srcversion}.tar.xz
+BuildArch:      noarch
 
 BuildRequires:  meson
 BuildRequires:  ninja-build
@@ -46,7 +48,8 @@ meson install -C build --destdir=%{buildroot}
 
 %files
 %{_bindir}/par2md
-%{_bindir}/common_lib.py
+%{_bindir}/commons.py
+%{_bindir}/parlang.py
 %{_datadir}/bash-completion/completions/par2md
 %{_mandir}/man1/par2md.1*
 %{_datadir}/doc/%{name}/
