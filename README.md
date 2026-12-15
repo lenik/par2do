@@ -69,8 +69,9 @@ Example result:
 | `-t`, `--toc-offset N` | Title heading level (default 1) |
 | `--nested` / `--indented` | Force nesting style |
 | `-o`, `--output FILE` | Write to FILE |
-| `-p`, `--print` | Print via first available: xprinter, aclas, or CUPS |
-| `--print-test` | Dry-run print (label `--preview` / held CUPS; no paper) |
+| `-p`, `--print` | Print via xprinter or aclas |
+| `-P`, `--print-preview` | Open PDF preview via xprinter/aclas `--preview` (no paper) |
+| `-g`, `--generic` | With `-p`, also allow a CUPS queue via `lp` |
 | `-x`, `--checked` | Emit `- [x]` instead of `- [ ]` |
 | `-v` / `-q` | Verbose / quiet |
 | `-h` / `--version` | Help / version |

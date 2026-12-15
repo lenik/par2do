@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: par2do\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 13:58+0800\n"
+"POT-Creation-Date: 2026-12-15 14:09+0800\n"
 "Language: vi\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -33,88 +33,100 @@ msgstr "phân tích kiểu thụt lề (con thụt dưới cha)\n"
 msgid "write Markdown to FILE instead of standard output\n"
 msgstr "ghi Markdown ra FILE thay vì đầu ra chuẩn\n"
 
-#: src/par2do.py:68
-msgid "print via first available backend: xprinter, aclas, or CUPS (no Markdown on stdout)\n"
-msgstr "in qua backend khả dụng đầu tiên: xprinter, aclas hoặc CUPS (không ghi Markdown ra stdout)\n"
+#: src/par2do.py:67
+msgid "print via xprinter or aclas (no Markdown on stdout)\n"
+msgstr "in qua xprinter hoặc aclas (không ghi Markdown ra stdout)\n"
 
-#: src/par2do.py:73
-msgid "dry-run print (label --preview / held CUPS job); no paper\n"
-msgstr "in thử (nhãn --preview / việc CUPS giữ); không ra giấy\n"
+#: src/par2do.py:72
+msgid "open a PDF preview via xprinter/aclas `print --preview` (no paper)\n"
+msgstr "mở xem trước PDF qua xprinter/aclas `print --preview` (không ra giấy)\n"
 
-#: src/par2do.py:75
+#: src/par2do.py:77
+msgid "with -p/--print, also allow a CUPS queue via lp(1)\n"
+msgstr "với -p/--print, cũng cho phép hàng đợi CUPS qua lp(1)\n"
+
+#: src/par2do.py:80
 msgid "emit checked todos (- [x]) instead of unchecked (- [ ])\n"
 msgstr "xuất việc đã đánh dấu (- [x]) thay vì chưa đánh (- [ ])\n"
 
-#: src/par2do.py:77
+#: src/par2do.py:82
 msgid "repeat for more verbose loggings\n"
 msgstr "lap lai de hien thi nhieu nhat ky chi tiet hon\n"
 
-#: src/par2do.py:79
+#: src/par2do.py:84
 msgid "show less logging messages\n"
 msgstr "hien thi it thong diep nhat ky hon\n"
 
-#: src/par2do.py:81
+#: src/par2do.py:86
 msgid "display this help and exit\n"
 msgstr "hiển thị trợ giúp này và thoát\n"
 
-#: src/par2do.py:83
+#: src/par2do.py:88
 msgid "output version information and exit\n"
 msgstr "in thông tin phiên bản và thoát\n"
 
-#: src/par2do.py:87
+#: src/par2do.py:92
 msgid ""
 "By default the nesting style is auto-detected: indented input uses\n"
 "indentation; otherwise nested blank-line grouping is used.\n"
 msgstr "Mặc định tự nhận kiểu lồng: có thụt lề thì dùng kiểu thụt; nếu không dùng nhóm dòng trống lồng nhau.\n"
 
-#: src/par2do.py:91
+#: src/par2do.py:96
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "Báo lỗi tới: <{email}>\n"
 
-#: src/par2do.py:96
+#: src/par2do.py:101
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "Copyright (C) {year} {author}\n"
 
-#: src/par2do.py:97
+#: src/par2do.py:102
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "Giấy phép AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/par2do.py:98
+#: src/par2do.py:103
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "Đây là phần mềm tự do: bạn có thể sửa đổi và phân phối lại.\n"
 
-#: src/par2do.py:99
+#: src/par2do.py:104
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "Dự án này phản đối bóc lột AI và bá quyền AI.\n"
 
-#: src/par2do.py:102
+#: src/par2do.py:107
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "Dự án này bác bỏ kiểu cấp phép MIT máy móc và kiểu cấp phép BSD ngây ngô về chính trị.\n"
 
-#: src/par2do.py:106
+#: src/par2do.py:111
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "KHÔNG CÓ BẤT KỲ BẢO HÀNH nào trong phạm vi luật cho phép.\n"
 
-#: src/par2do.py:213
-msgid "no printer available; install/connect xprinter or aclas, or configure a CUPS queue for --print/--print-test"
-msgstr "không có máy in khả dụng; cài/kết nối xprinter hoặc aclas, hoặc cấu hình hàng đợi CUPS cho --print/--print-test"
+#: src/par2do.py:229
+msgid "no label printer for --print-preview; connect xprinter or aclas (CUPS cannot open a preview window)"
+msgstr "không có máy in nhãn cho --print-preview; kết nối xprinter hoặc aclas (CUPS không mở được cửa sổ xem trước)"
 
-#: src/par2do.py:249
+#: src/par2do.py:237
+msgid "no printer available; connect xprinter or aclas, or configure a CUPS queue"
+msgstr "không có máy in khả dụng; kết nối xprinter hoặc aclas, hoặc cấu hình hàng đợi CUPS"
+
+#: src/par2do.py:244
+msgid "no label printer available; connect xprinter or aclas (use -g/--generic to allow CUPS)"
+msgstr "không có máy in nhãn khả dụng; kết nối xprinter hoặc aclas (dùng -g/--generic để cho phép CUPS)"
+
+#: src/par2do.py:284
 #, python-brace-format
 msgid "print via {backend} failed with exit status {status}"
 msgstr "in qua {backend} thất bại với mã thoát {status}"
 
-#: src/par2do.py:326
+#: src/par2do.py:352
 #, python-brace-format
 msgid "invalid toc-offset: {value}"
 msgstr "toc-offset không hợp lệ: {value}"
 
-#: src/par2do.py:328
+#: src/par2do.py:354
 msgid "toc-offset must be >= 1"
 msgstr "toc-offset phải >= 1"
 
-#: src/par2do.py:331 src/par2do.py:335
+#: src/par2do.py:357 src/par2do.py:361
 msgid "cannot combine --nested and --indented"
 msgstr "không thể kết hợp --nested và --indented"

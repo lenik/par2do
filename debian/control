@@ -20,7 +20,8 @@ Description: convert simple parlang outlines to Markdown
  par2do converts simple parlang (packup) outline text into Markdown
  documents with section headings and checkbox todo items. It supports
  indented and nested outline styles, with optional heading level offset.
- The -p/--print option sends the result through the first available
- backend: xprinter(1), aclas(1), or an enabled CUPS queue via lp(1).
+ The -p/--print option sends the result through xprinter(1) or
+ aclas(1); pass -g/--generic to also allow an enabled CUPS queue via
+ lp(1).
 
 

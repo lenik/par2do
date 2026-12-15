@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: par2do\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 13:58+0800\n"
+"POT-Creation-Date: 2026-12-15 14:09+0800\n"
 "Language: zh_TW\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -33,88 +33,100 @@ msgstr "解析縮排風格（子項縮排在父段落之下）\n"
 msgid "write Markdown to FILE instead of standard output\n"
 msgstr "將 Markdown 寫入 FILE 而非標準輸出\n"
 
-#: src/par2do.py:68
-msgid "print via first available backend: xprinter, aclas, or CUPS (no Markdown on stdout)\n"
-msgstr "透過首個可用後端列印：xprinter、aclas 或 CUPS（不向標準輸出寫 Markdown）\n"
+#: src/par2do.py:67
+msgid "print via xprinter or aclas (no Markdown on stdout)\n"
+msgstr "透過 xprinter 或 aclas 列印（不向標準輸出寫 Markdown）\n"
 
-#: src/par2do.py:73
-msgid "dry-run print (label --preview / held CUPS job); no paper\n"
-msgstr "試列印（標籤機 --preview / 暫掛的 CUPS 工作）；不出紙\n"
+#: src/par2do.py:72
+msgid "open a PDF preview via xprinter/aclas `print --preview` (no paper)\n"
+msgstr "透過 xprinter/aclas 的 `print --preview` 開啟 PDF 預覽（不出紙）\n"
 
-#: src/par2do.py:75
+#: src/par2do.py:77
+msgid "with -p/--print, also allow a CUPS queue via lp(1)\n"
+msgstr "配合 -p/--print，也允許透過 lp(1) 使用 CUPS 佇列\n"
+
+#: src/par2do.py:80
 msgid "emit checked todos (- [x]) instead of unchecked (- [ ])\n"
 msgstr "輸出已勾選待辦（- [x]）而非未勾選（- [ ]）\n"
 
-#: src/par2do.py:77
+#: src/par2do.py:82
 msgid "repeat for more verbose loggings\n"
 msgstr "重複使用以顯示更多詳細日誌\n"
 
-#: src/par2do.py:79
+#: src/par2do.py:84
 msgid "show less logging messages\n"
 msgstr "顯示較少的日誌訊息\n"
 
-#: src/par2do.py:81
+#: src/par2do.py:86
 msgid "display this help and exit\n"
 msgstr "顯示此說明並結束\n"
 
-#: src/par2do.py:83
+#: src/par2do.py:88
 msgid "output version information and exit\n"
 msgstr "輸出版本資訊並結束\n"
 
-#: src/par2do.py:87
+#: src/par2do.py:92
 msgid ""
 "By default the nesting style is auto-detected: indented input uses\n"
 "indentation; otherwise nested blank-line grouping is used.\n"
 msgstr "預設自動偵測巢狀風格：有縮排則用縮排式，否則用空行分組的巢狀式。\n"
 
-#: src/par2do.py:91
+#: src/par2do.py:96
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "回報問題至：<{email}>\n"
 
-#: src/par2do.py:96
+#: src/par2do.py:101
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "著作權所有 (C) {year} {author}\n"
 
-#: src/par2do.py:97
+#: src/par2do.py:102
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "授權 AGPL-3.0-or-later：<https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/par2do.py:98
+#: src/par2do.py:103
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "這是自由軟體：你可以自由修改並再散布。\n"
 
-#: src/par2do.py:99
+#: src/par2do.py:104
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "本專案反對 AI 剝削與 AI 霸權。\n"
 
-#: src/par2do.py:102
+#: src/par2do.py:107
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "本專案反對無腦 MIT 式授權與政治愚蠢 BSD 式授權。\n"
 
-#: src/par2do.py:106
+#: src/par2do.py:111
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "在法律允許範圍內，不提供任何保證。\n"
 
-#: src/par2do.py:213
-msgid "no printer available; install/connect xprinter or aclas, or configure a CUPS queue for --print/--print-test"
-msgstr "沒有可用印表機；請安裝/連接 xprinter 或 aclas，或為 --print/--print-test 設定 CUPS 佇列"
+#: src/par2do.py:229
+msgid "no label printer for --print-preview; connect xprinter or aclas (CUPS cannot open a preview window)"
+msgstr "沒有可用於 --print-preview 的標籤印表機；請連接 xprinter 或 aclas（CUPS 無法開啟預覽視窗）"
 
-#: src/par2do.py:249
+#: src/par2do.py:237
+msgid "no printer available; connect xprinter or aclas, or configure a CUPS queue"
+msgstr "沒有可用印表機；請連接 xprinter 或 aclas，或設定 CUPS 佇列"
+
+#: src/par2do.py:244
+msgid "no label printer available; connect xprinter or aclas (use -g/--generic to allow CUPS)"
+msgstr "沒有可用的標籤印表機；請連接 xprinter 或 aclas（使用 -g/--generic 以允許 CUPS）"
+
+#: src/par2do.py:284
 #, python-brace-format
 msgid "print via {backend} failed with exit status {status}"
 msgstr "透過 {backend} 列印失敗，結束狀態 {status}"
 
-#: src/par2do.py:326
+#: src/par2do.py:352
 #, python-brace-format
 msgid "invalid toc-offset: {value}"
 msgstr "無效的 toc-offset：{value}"
 
-#: src/par2do.py:328
+#: src/par2do.py:354
 msgid "toc-offset must be >= 1"
 msgstr "toc-offset 必須 >= 1"
 
-#: src/par2do.py:331 src/par2do.py:335
+#: src/par2do.py:357 src/par2do.py:361
 msgid "cannot combine --nested and --indented"
 msgstr "不能同時使用 --nested 與 --indented"

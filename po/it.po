@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: par2do\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 13:58+0800\n"
+"POT-Creation-Date: 2026-12-15 14:09+0800\n"
 "Language: it\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -33,88 +33,100 @@ msgstr "analizza lo stile indentato (figli indentati sotto i genitori)\n"
 msgid "write Markdown to FILE instead of standard output\n"
 msgstr "scrivi il Markdown su FILE invece che sullo standard output\n"
 
-#: src/par2do.py:68
-msgid "print via first available backend: xprinter, aclas, or CUPS (no Markdown on stdout)\n"
-msgstr "stampa con il primo backend disponibile: xprinter, aclas o CUPS (niente Markdown su stdout)\n"
+#: src/par2do.py:67
+msgid "print via xprinter or aclas (no Markdown on stdout)\n"
+msgstr "stampa con xprinter o aclas (niente Markdown su stdout)\n"
 
-#: src/par2do.py:73
-msgid "dry-run print (label --preview / held CUPS job); no paper\n"
-msgstr "stampa di prova (etichetta --preview / lavoro CUPS in hold); niente carta\n"
+#: src/par2do.py:72
+msgid "open a PDF preview via xprinter/aclas `print --preview` (no paper)\n"
+msgstr "apri un’anteprima PDF con xprinter/aclas `print --preview` (niente carta)\n"
 
-#: src/par2do.py:75
+#: src/par2do.py:77
+msgid "with -p/--print, also allow a CUPS queue via lp(1)\n"
+msgstr "con -p/--print, consenti anche una coda CUPS via lp(1)\n"
+
+#: src/par2do.py:80
 msgid "emit checked todos (- [x]) instead of unchecked (- [ ])\n"
 msgstr "emetti todo spuntati (- [x]) invece di non spuntati (- [ ])\n"
 
-#: src/par2do.py:77
+#: src/par2do.py:82
 msgid "repeat for more verbose loggings\n"
 msgstr "ripeti per ottenere log piu verbosi\n"
 
-#: src/par2do.py:79
+#: src/par2do.py:84
 msgid "show less logging messages\n"
 msgstr "mostra meno messaggi di log\n"
 
-#: src/par2do.py:81
+#: src/par2do.py:86
 msgid "display this help and exit\n"
 msgstr "mostra questo aiuto ed esce\n"
 
-#: src/par2do.py:83
+#: src/par2do.py:88
 msgid "output version information and exit\n"
 msgstr "mostra le informazioni di versione ed esce\n"
 
-#: src/par2do.py:87
+#: src/par2do.py:92
 msgid ""
 "By default the nesting style is auto-detected: indented input uses\n"
 "indentation; otherwise nested blank-line grouping is used.\n"
 msgstr "Per impostazione predefinita lo stile di annidamento è rilevato automaticamente: input indentato → stile indentato; altrimenti raggruppamento annidato con righe vuote.\n"
 
-#: src/par2do.py:91
+#: src/par2do.py:96
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "Segnalare i bug a: <{email}>\n"
 
-#: src/par2do.py:96
+#: src/par2do.py:101
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "Copyright (C) {year} {author}\n"
 
-#: src/par2do.py:97
+#: src/par2do.py:102
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "Licenza AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/par2do.py:98
+#: src/par2do.py:103
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "Questo e software libero: puoi modificarlo e ridistribuirlo.\n"
 
-#: src/par2do.py:99
+#: src/par2do.py:104
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "Questo progetto si oppone allo sfruttamento dell'IA e all'egemonia dell'IA.\n"
 
-#: src/par2do.py:102
+#: src/par2do.py:107
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "Questo progetto rifiuta licenze in stile MIT acritiche e licenze in stile BSD politicamente ingenue.\n"
 
-#: src/par2do.py:106
+#: src/par2do.py:111
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "NON c'e ALCUNA GARANZIA, nei limiti consentiti dalla legge.\n"
 
-#: src/par2do.py:213
-msgid "no printer available; install/connect xprinter or aclas, or configure a CUPS queue for --print/--print-test"
-msgstr "nessuna stampante disponibile; installa/collega xprinter o aclas, oppure configura una coda CUPS per --print/--print-test"
+#: src/par2do.py:229
+msgid "no label printer for --print-preview; connect xprinter or aclas (CUPS cannot open a preview window)"
+msgstr "nessuna stampante di etichette per --print-preview; collega xprinter o aclas (CUPS non può aprire una finestra di anteprima)"
 
-#: src/par2do.py:249
+#: src/par2do.py:237
+msgid "no printer available; connect xprinter or aclas, or configure a CUPS queue"
+msgstr "nessuna stampante disponibile; collega xprinter o aclas, oppure configura una coda CUPS"
+
+#: src/par2do.py:244
+msgid "no label printer available; connect xprinter or aclas (use -g/--generic to allow CUPS)"
+msgstr "nessuna stampante di etichette disponibile; collega xprinter o aclas (-g/--generic consente CUPS)"
+
+#: src/par2do.py:284
 #, python-brace-format
 msgid "print via {backend} failed with exit status {status}"
 msgstr "stampa via {backend} non riuscita con stato di uscita {status}"
 
-#: src/par2do.py:326
+#: src/par2do.py:352
 #, python-brace-format
 msgid "invalid toc-offset: {value}"
 msgstr "toc-offset non valido: {value}"
 
-#: src/par2do.py:328
+#: src/par2do.py:354
 msgid "toc-offset must be >= 1"
 msgstr "toc-offset deve essere >= 1"
 
-#: src/par2do.py:331 src/par2do.py:335
+#: src/par2do.py:357 src/par2do.py:361
 msgid "cannot combine --nested and --indented"
 msgstr "non si possono combinare --nested e --indented"

@@ -69,8 +69,9 @@ Responsive design fixes
 | `-t`, `--toc-offset N` | 标题级别（默认 1） |
 | `--nested` / `--indented` | 强制嵌套风格 |
 | `-o`, `--output FILE` | 写入 FILE |
-| `-p`, `--print` | 按可用顺序打印：xprinter、aclas，或 CUPS |
-| `--print-test` | 试打印（标签机 `--preview` / 挂起 CUPS，不出纸） |
+| `-p`, `--print` | 通过 xprinter 或 aclas 打印 |
+| `-P`, `--print-preview` | 用 xprinter/aclas `--preview` 打开 PDF 预览（不出纸） |
+| `-g`, `--generic` | 配合 `-p`，无标签机时也允许 CUPS/`lp` |
 | `-x`, `--checked` | 输出 `- [x]` 而非 `- [ ]` |
 | `-v` / `-q` | 详细 / 安静 |
 | `-h` / `--version` | 帮助 / 版本 |

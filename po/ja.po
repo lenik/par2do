@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: par2do\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 13:58+0800\n"
+"POT-Creation-Date: 2026-12-15 14:09+0800\n"
 "Language: ja\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -33,88 +33,100 @@ msgstr "インデント形式を解析（子を親の下にインデント）\n"
 msgid "write Markdown to FILE instead of standard output\n"
 msgstr "標準出力ではなく FILE に Markdown を書き出す\n"
 
-#: src/par2do.py:68
-msgid "print via first available backend: xprinter, aclas, or CUPS (no Markdown on stdout)\n"
-msgstr "利用可能な最初のバックエンドで印刷: xprinter、aclas、または CUPS（stdout に Markdown を出さない）\n"
+#: src/par2do.py:67
+msgid "print via xprinter or aclas (no Markdown on stdout)\n"
+msgstr "xprinter または aclas で印刷（stdout に Markdown を出さない）\n"
 
-#: src/par2do.py:73
-msgid "dry-run print (label --preview / held CUPS job); no paper\n"
-msgstr "ドライラン印刷（ラベル --preview / 保留 CUPS ジョブ）；用紙なし\n"
+#: src/par2do.py:72
+msgid "open a PDF preview via xprinter/aclas `print --preview` (no paper)\n"
+msgstr "xprinter/aclas の `print --preview` で PDF プレビューを開く（用紙なし）\n"
 
-#: src/par2do.py:75
+#: src/par2do.py:77
+msgid "with -p/--print, also allow a CUPS queue via lp(1)\n"
+msgstr "-p/--print 時に lp(1) 経由の CUPS キューも許可する\n"
+
+#: src/par2do.py:80
 msgid "emit checked todos (- [x]) instead of unchecked (- [ ])\n"
 msgstr "未チェック（- [ ]）ではなくチェック済み ToDo（- [x]）を出力\n"
 
-#: src/par2do.py:77
+#: src/par2do.py:82
 msgid "repeat for more verbose loggings\n"
 msgstr "さらに詳細なログを出すには繰り返して指定\n"
 
-#: src/par2do.py:79
+#: src/par2do.py:84
 msgid "show less logging messages\n"
 msgstr "ログメッセージを少なく表示\n"
 
-#: src/par2do.py:81
+#: src/par2do.py:86
 msgid "display this help and exit\n"
 msgstr "このヘルプを表示して終了\n"
 
-#: src/par2do.py:83
+#: src/par2do.py:88
 msgid "output version information and exit\n"
 msgstr "バージョン情報を表示して終了\n"
 
-#: src/par2do.py:87
+#: src/par2do.py:92
 msgid ""
 "By default the nesting style is auto-detected: indented input uses\n"
 "indentation; otherwise nested blank-line grouping is used.\n"
 msgstr "既定では入れ子スタイルを自動判定します。インデントがあればインデント形式、なければ空行で区切るネスト形式を使います。\n"
 
-#: src/par2do.py:91
+#: src/par2do.py:96
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "バグ報告先: <{email}>\n"
 
-#: src/par2do.py:96
+#: src/par2do.py:101
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "Copyright (C) {year} {author}\n"
 
-#: src/par2do.py:97
+#: src/par2do.py:102
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "ライセンス AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/par2do.py:98
+#: src/par2do.py:103
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "これはフリーソフトウェアです。自由に改変および再配布できます。\n"
 
-#: src/par2do.py:99
+#: src/par2do.py:104
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "このプロジェクトは AI 搾取と AI 覇権に反対します。\n"
 
-#: src/par2do.py:102
+#: src/par2do.py:107
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "このプロジェクトは無批判な MIT 型ライセンスと政治的に愚かな BSD 型ライセンスに反対します。\n"
 
-#: src/par2do.py:106
+#: src/par2do.py:111
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "法の許す範囲で一切の保証はありません。\n"
 
-#: src/par2do.py:213
-msgid "no printer available; install/connect xprinter or aclas, or configure a CUPS queue for --print/--print-test"
-msgstr "利用可能なプリンタがありません。xprinter か aclas を導入/接続するか、--print/--print-test 用に CUPS キューを設定してください"
+#: src/par2do.py:229
+msgid "no label printer for --print-preview; connect xprinter or aclas (CUPS cannot open a preview window)"
+msgstr "--print-preview 用のラベルプリンタがありません。xprinter か aclas を接続してください（CUPS ではプレビューウィンドウを開けません）"
 
-#: src/par2do.py:249
+#: src/par2do.py:237
+msgid "no printer available; connect xprinter or aclas, or configure a CUPS queue"
+msgstr "利用可能なプリンタがありません。xprinter か aclas を接続するか、CUPS キューを設定してください"
+
+#: src/par2do.py:244
+msgid "no label printer available; connect xprinter or aclas (use -g/--generic to allow CUPS)"
+msgstr "ラベルプリンタがありません。xprinter か aclas を接続してください（-g/--generic で CUPS を許可）"
+
+#: src/par2do.py:284
 #, python-brace-format
 msgid "print via {backend} failed with exit status {status}"
 msgstr "{backend} 経由の印刷に失敗しました（終了ステータス {status}）"
 
-#: src/par2do.py:326
+#: src/par2do.py:352
 #, python-brace-format
 msgid "invalid toc-offset: {value}"
 msgstr "toc-offset が無効です: {value}"
 
-#: src/par2do.py:328
+#: src/par2do.py:354
 msgid "toc-offset must be >= 1"
 msgstr "toc-offset は 1 以上である必要があります"
 
-#: src/par2do.py:331 src/par2do.py:335
+#: src/par2do.py:357 src/par2do.py:361
 msgid "cannot combine --nested and --indented"
 msgstr "--nested と --indented は同時に使えません"

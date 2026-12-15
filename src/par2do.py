@@ -64,13 +64,18 @@ def usage(out: TextIO) -> None:
     out.write(_("write Markdown to FILE instead of standard output\n"))
     out.write("  -p, --print        ")
     out.write(
+        _("print via xprinter or aclas (no Markdown on stdout)\n")
+    )
+    out.write("  -P, --print-preview ")
+    out.write(
         _(
-            "print via first available backend: xprinter, aclas, or CUPS "
-            "(no Markdown on stdout)\n"
+            "open a PDF preview via xprinter/aclas `print --preview` (no paper)\n"
         )
     )
-    out.write("      --print-test   ")
-    out.write(_("dry-run print (label --preview / held CUPS job); no paper\n"))
+    out.write("  -g, --generic      ")
+    out.write(
+        _("with -p/--print, also allow a CUPS queue via lp(1)\n")
+    )
     out.write("  -x, --checked      ")
     out.write(_("emit checked todos (- [x]) instead of unchecked (- [ ])\n"))
     out.write("  -v, --verbose      ")
@@ -180,8 +185,15 @@ def _cups_queues() -> list[str]:
     return queues
 
 
-def _select_print_backend() -> tuple[str, str, list[str]] | None:
-    """Pick the first available backend: xprinter, aclas, then CUPS.
+def _select_print_backend(
+    *,
+    preview: bool = False,
+    generic: bool = False,
+) -> tuple[str, str, list[str]] | None:
+    """Pick the first available backend: xprinter, then aclas.
+
+    When *generic* is true and *preview* is false, fall back to an enabled
+    CUPS queue via ``lp``. ``-P``/``--print-preview`` never uses CUPS.
 
     Returns ``(kind, label, base_cmd)`` where *base_cmd* is ready for options
     and the markdown path to be appended.
@@ -190,6 +202,8 @@ def _select_print_backend() -> tuple[str, str, list[str]] | None:
         path = _label_tool_available(tool)
         if path:
             return tool, tool, [path, "print"]
+    if preview or not generic:
+        return None
     lp = shutil.which("lp")
     queues = _cups_queues()
     if lp and queues:
@@ -202,16 +216,33 @@ def _print_markdown(
     markdown: str,
     verbose: int,
     *,
-    check: bool = False,
+    preview: bool = False,
+    generic: bool = False,
 ) -> int:
     """Send markdown to the first available printer backend."""
-    backend = _select_print_backend()
+    backend = _select_print_backend(preview=preview, generic=generic)
     if backend is None:
+        if preview:
+            return _error(
+                program,
+                _(
+                    "no label printer for --print-preview; connect xprinter or aclas "
+                    "(CUPS cannot open a preview window)"
+                ),
+            )
+        if generic:
+            return _error(
+                program,
+                _(
+                    "no printer available; connect xprinter or aclas, "
+                    "or configure a CUPS queue"
+                ),
+            )
         return _error(
             program,
             _(
-                "no printer available; install/connect xprinter or aclas, "
-                "or configure a CUPS queue for --print/--print-test"
+                "no label printer available; connect xprinter or aclas "
+                "(use -g/--generic to allow CUPS)"
             ),
         )
     kind, label, base_cmd = backend
@@ -230,22 +261,26 @@ def _print_markdown(
 
         if kind in ("xprinter", "aclas"):
             cmd = list(base_cmd)
-            if check:
-                # Dry-run: both xprinter and aclas use --preview.
+            if preview:
+                # Opens the desktop PDF viewer via xdg-open (no paper).
                 cmd.append("--preview")
             cmd.extend(["--scale", "fit", tmp_path])
+            # Inherit stdout/stderr so preview: path / viewer errors are visible,
+            # and so the child can launch a GUI viewer normally.
+            run_kw: dict = {}
         else:
-            # CUPS: dry-run holds the job then cancels it.
             cmd = list(base_cmd)
-            if check:
-                cmd.extend(["-o", "job-hold-until=indefinite"])
             cmd.append(tmp_path)
+            # Capture only to surface CUPS errors in our message.
+            run_kw = {"capture_output": True, "text": True}
 
         if verbose > 0:
             print(f"{program}: {' '.join(cmd)}", file=sys.stderr)
-        proc = subprocess.run(cmd, check=False, capture_output=True, text=True)
+        proc = subprocess.run(cmd, check=False, **run_kw)
         if proc.returncode != 0:
-            detail = (proc.stderr or proc.stdout or "").strip()
+            detail = ""
+            if run_kw.get("capture_output"):
+                detail = (proc.stderr or proc.stdout or "").strip()
             msg = _("print via {backend} failed with exit status {status}").format(
                 backend=label,
                 status=proc.returncode,
@@ -253,17 +288,6 @@ def _print_markdown(
             if detail:
                 msg = f"{msg}: {detail}"
             return _error(program, msg)
-        if kind == "cups" and check:
-            # Cancel the held job so nothing is printed.
-            job = ""
-            for line in (proc.stdout or "").splitlines():
-                # "request id is QUEUE-N (1 file(s))"
-                if "request id is " in line:
-                    job = line.split("request id is ", 1)[1].split()[0]
-                    break
-            cancel = shutil.which("cancel")
-            if cancel and job:
-                subprocess.run([cancel, job], check=False, capture_output=True)
     except OSError as e:
         return _error(program, str(e))
     finally:
@@ -282,14 +306,15 @@ def main(argv: list[str]) -> int:
     try:
         opts, files = getopt.gnu_getopt(
             argv[1:],
-            "t:o:pxvqh",
+            "t:o:pPgxvqh",
             [
                 "toc-offset=",
                 "nested",
                 "indented",
                 "output=",
                 "print",
-                "print-test",
+                "print-preview",
+                "generic",
                 "checked",
                 "verbose",
                 "quiet",
@@ -304,7 +329,8 @@ def main(argv: list[str]) -> int:
     mode = NestMode.AUTO
     out_path: str | None = None
     do_print = False
-    print_check = False
+    print_preview = False
+    generic = False
     checked = False
     verbose = 0
 
@@ -338,9 +364,11 @@ def main(argv: list[str]) -> int:
             out_path = arg
         elif opt in ("-p", "--print"):
             do_print = True
-        elif opt == "--print-test":
+        elif opt in ("-P", "--print-preview"):
             do_print = True
-            print_check = True
+            print_preview = True
+        elif opt in ("-g", "--generic"):
+            generic = True
         elif opt in ("-x", "--checked"):
             checked = True
 
@@ -375,7 +403,9 @@ def main(argv: list[str]) -> int:
                     fh.write(result)
             except OSError as e:
                 return _error(program, str(e))
-        return _print_markdown(program, result, verbose, check=print_check)
+        return _print_markdown(
+            program, result, verbose, preview=print_preview, generic=generic
+        )
 
     if out_path is None or out_path == "-":
         sys.stdout.write(result)
