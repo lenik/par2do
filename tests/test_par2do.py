@@ -240,7 +240,41 @@ class CliTests(unittest.TestCase):
             self.assertEqual(len(print_calls), 1)
             args = print_calls[0]
             self.assertEqual(args[2:4], ["--scale", "fit"])
+            self.assertNotIn("--sans", args)
             self.assertTrue(args[4].endswith(".md"))
+
+    def test_print_forwards_serif_face(self) -> None:
+        with TemporaryDirectory() as tmp:
+            inp = Path(tmp) / "in.par"
+            inp.write_text("Hi\n\nSec\n    one\n", encoding="utf-8")
+            ok = MagicMock(returncode=0, stdout="", stderr="")
+            handlers = [
+                (["/usr/bin/xprinter", "list"], ok),
+                (["/usr/bin/xprinter", "status", "-q"], ok),
+                (["/usr/bin/xprinter", "print"], ok),
+            ]
+            with (
+                patch(
+                    "par2do.shutil.which",
+                    side_effect=self._which_map({"xprinter": "/usr/bin/xprinter"}),
+                ),
+                patch(
+                    "par2do.subprocess.run",
+                    side_effect=self._run_by_argv(handlers),
+                ) as run,
+                redirect_stdout(io.StringIO()),
+            ):
+                rc = main(["par2do", "-p", "-T", str(inp)])
+            self.assertEqual(rc, 0)
+            print_calls = [
+                c.args[0]
+                for c in run.call_args_list
+                if c.args and c.args[0][:2] == ["/usr/bin/xprinter", "print"]
+            ]
+            self.assertEqual(
+                print_calls[0][2:5],
+                ["--scale", "fit", "--serif"],
+            )
 
     def test_print_falls_back_to_aclas(self) -> None:
         with TemporaryDirectory() as tmp:
@@ -284,6 +318,7 @@ class CliTests(unittest.TestCase):
             ]
             self.assertEqual(len(print_calls), 1)
             self.assertEqual(print_calls[0][2:4], ["--scale", "fit"])
+            self.assertNotIn("--sans", print_calls[0])
 
     def test_print_skips_cups_without_generic(self) -> None:
         with TemporaryDirectory() as tmp:
@@ -325,10 +360,12 @@ class CliTests(unittest.TestCase):
             self.assertEqual(rc, 1)
             self.assertIn("--generic", err.getvalue())
 
-    def test_print_generic_falls_back_to_cups(self) -> None:
+    def test_print_generic_renders_pdf_then_lp(self) -> None:
         with TemporaryDirectory() as tmp:
             inp = Path(tmp) / "in.par"
             inp.write_text("Hi\n\nSec\n    one\n", encoding="utf-8")
+            pdf_path = Path(tmp) / "out.pdf"
+            pdf_path.write_bytes(b"%PDF-1.4")
             buf = io.StringIO()
             missing = MagicMock(returncode=1, stdout="", stderr="")
             ok = MagicMock(returncode=0, stdout="", stderr="")
@@ -346,6 +383,13 @@ class CliTests(unittest.TestCase):
                 (["/usr/bin/lpstat", "-p"], lpstat),
                 (["/usr/bin/lp", "-d", "ACLAS_LPBCCFN"], ok),
             ]
+
+            def fake_md_to_pdf(markdown: str, work: Path, style: object) -> Path:
+                dest = work / "pdf" / "job.pdf"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b"%PDF-fake")
+                return dest
+
             with (
                 patch(
                     "par2do.shutil.which",
@@ -362,6 +406,7 @@ class CliTests(unittest.TestCase):
                     "par2do.subprocess.run",
                     side_effect=self._run_by_argv(handlers),
                 ) as run,
+                patch("par2do._markdown_to_pdf", side_effect=fake_md_to_pdf),
                 redirect_stdout(buf),
             ):
                 rc = main(["par2do", "-p", "-g", str(inp)])
@@ -374,7 +419,7 @@ class CliTests(unittest.TestCase):
             ]
             self.assertEqual(len(lp_calls), 1)
             self.assertEqual(lp_calls[0][:3], ["/usr/bin/lp", "-d", "ACLAS_LPBCCFN"])
-            self.assertTrue(lp_calls[0][3].endswith(".md"))
+            self.assertTrue(lp_calls[0][3].endswith(".pdf"))
 
     def test_print_preview_uses_preview_on_xprinter(self) -> None:
         with TemporaryDirectory() as tmp:
@@ -409,7 +454,13 @@ class CliTests(unittest.TestCase):
             self.assertEqual(len(print_calls), 1)
             self.assertEqual(
                 print_calls[0][:5],
-                ["/usr/bin/xprinter", "print", "--preview", "--scale", "fit"],
+                [
+                    "/usr/bin/xprinter",
+                    "print",
+                    "--preview",
+                    "--scale",
+                    "fit",
+                ],
             )
             self.assertTrue(print_calls[0][5].endswith(".md"))
 
@@ -452,7 +503,13 @@ class CliTests(unittest.TestCase):
             self.assertEqual(len(print_calls), 1)
             self.assertEqual(
                 print_calls[0][:5],
-                ["/usr/bin/aclas", "print", "--preview", "--scale", "fit"],
+                [
+                    "/usr/bin/aclas",
+                    "print",
+                    "--preview",
+                    "--scale",
+                    "fit",
+                ],
             )
             # Preview must inherit stdio (no capture_output) so the viewer can
             # launch like a direct `aclas print --preview` invocation.
@@ -464,17 +521,64 @@ class CliTests(unittest.TestCase):
             self.assertEqual(len(preview_kwargs), 1)
             self.assertNotIn("capture_output", preview_kwargs[0])
 
-    def test_print_preview_rejects_cups_only(self) -> None:
+    def test_print_preview_dash_o_writes_pdf(self) -> None:
+        with TemporaryDirectory() as tmp:
+            inp = Path(tmp) / "in.par"
+            inp.write_text("Hi\n\nSec\n    one\n", encoding="utf-8")
+            out = Path(tmp) / "preview-out.pdf"
+            ok = MagicMock(returncode=0, stdout="", stderr="")
+            # Label tool is available but -P -o must use labelutils for exact path.
+            handlers = [
+                (["/usr/bin/xprinter", "list"], ok),
+                (["/usr/bin/xprinter", "status", "-q"], ok),
+            ]
+
+            def fake_md_to_pdf(markdown: str, work: Path, style: object) -> Path:
+                dest = work / "pdf" / "job.pdf"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b"%PDF-fake")
+                return dest
+
+            err = io.StringIO()
+            with (
+                patch(
+                    "par2do.shutil.which",
+                    side_effect=self._which_map({"xprinter": "/usr/bin/xprinter"}),
+                ),
+                patch(
+                    "par2do.subprocess.run",
+                    side_effect=self._run_by_argv(handlers),
+                ) as run,
+                patch("par2do._markdown_to_pdf", side_effect=fake_md_to_pdf),
+                redirect_stdout(io.StringIO()),
+                redirect_stderr(err),
+            ):
+                rc = main(["par2do", "-P", "-o", str(out), str(inp)])
+            self.assertEqual(rc, 0)
+            self.assertTrue(out.is_file())
+            self.assertEqual(out.read_bytes(), b"%PDF-fake")
+            self.assertIn("preview:", err.getvalue())
+            # Must not have invoked label-tool print (exact -o path via labelutils).
+            print_calls = [
+                c.args[0]
+                for c in run.call_args_list
+                if c.args and c.args[0][:2] == ["/usr/bin/xprinter", "print"]
+            ]
+            self.assertEqual(print_calls, [])
+
+    def test_print_preview_falls_back_to_labelutils(self) -> None:
         with TemporaryDirectory() as tmp:
             inp = Path(tmp) / "in.par"
             inp.write_text("Hi\n\nSec\n    one\n", encoding="utf-8")
             missing = MagicMock(returncode=1, stdout="", stderr="")
-            lpstat = MagicMock(
-                returncode=0,
-                stdout="printer EPSON is idle.  enabled since Tue\n",
-                stderr="",
-            )
             err = io.StringIO()
+
+            def fake_md_to_pdf(markdown: str, work: Path, style: object) -> Path:
+                dest = work / "pdf" / "job.pdf"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b"%PDF-fake")
+                return dest
+
             with (
                 patch(
                     "par2do.shutil.which",
@@ -482,8 +586,6 @@ class CliTests(unittest.TestCase):
                         {
                             "xprinter": "/usr/bin/xprinter",
                             "aclas": "/usr/bin/aclas",
-                            "lp": "/usr/bin/lp",
-                            "lpstat": "/usr/bin/lpstat",
                         }
                     ),
                 ),
@@ -493,18 +595,18 @@ class CliTests(unittest.TestCase):
                         [
                             (["/usr/bin/xprinter", "list"], missing),
                             (["/usr/bin/aclas", "list"], missing),
-                            (["/usr/bin/lpstat", "-p"], lpstat),
                         ]
                     ),
                 ),
+                patch("par2do._markdown_to_pdf", side_effect=fake_md_to_pdf),
+                patch("labelutils.open_preview_file") as open_prev,
                 redirect_stdout(io.StringIO()),
                 redirect_stderr(err),
             ):
                 rc = main(["par2do", "--print-preview", str(inp)])
-            self.assertEqual(rc, 1)
-            self.assertIn("CUPS", err.getvalue())
-            self.assertIn("--print-preview", err.getvalue())
-
+            self.assertEqual(rc, 0)
+            self.assertEqual(open_prev.call_count, 1)
+            self.assertIn("preview:", err.getvalue())
 
 if __name__ == "__main__":
     unittest.main()

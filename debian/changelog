@@ -1,3 +1,20 @@
+par2do (0.0.6) unstable; urgency=medium
+
+  * print: -g/--generic renders Markdown to PDF via labelutils then
+    lp(1) (no longer sends raw .md).
+  * print-preview: fall back to labelutils PDF + desktop viewer when no
+    label tool.
+  * Add --sans / -T|--serif / -m|--monospace; forward face flags to
+    xprinter/aclas and DocFonts.
+  * Depends on python3-labelutils (>= 0.1.5); Recommend weasyprint for
+    generic/preview render.
+  * print-preview: with -o FILE, write the PDF to FILE via labelutils
+    (no viewer).
+  * print: only forward --serif/--monospace to label tools (omit default
+    --sans).
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 15 Dec 2026 14:34:45 +0800
+
 par2do (0.0.5) unstable; urgency=medium
 
   * Rename --print-test to -P/--print-preview (xprinter/aclas PDF viewer;

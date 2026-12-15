@@ -58,23 +58,36 @@ todos; runs of `1.`-style numbers are renumbered in order inside each section.
   Force indented hierarchy parsing.
 
 *-o, --output* _FILE_::
-  Write Markdown to _FILE_ instead of standard output.
+  Write Markdown to _FILE_ instead of standard output. With *-P*, write the
+  preview PDF to _FILE_ (``.pdf`` appended when missing) instead of opening
+  a viewer.
 
 *-p, --print*::
-  Send the Markdown result to the first available label printer, tried in
-  order: *xprinter*(1) (when `xprinter list` / `status -q` succeed), then
-  *aclas*(1) (same via `aclas list`). Uses `print --scale fit` on a
-  temporary `.md` file. Does not write Markdown to standard output; use
-  *-o* if a file copy is also needed.
+  Convert the outline to Markdown, then print. Prefers a label tool
+  (*xprinter*(1), then *aclas*(1) when `list` / `status -q` succeed) and
+  passes `print --scale fit` plus non-default face flags (`--serif` /
+  `--monospace`) so those tools render via *labelutils*. Does not write
+  Markdown to standard output; use *-o* if a Markdown file copy is also
+  needed.
 
 *-P, --print-preview*::
-  Dry-run via the first available label tool (*xprinter* or *aclas*):
-  `print --preview --scale fit`, which writes a temporary PDF and opens
-  the desktop viewer. Never uses CUPS (no preview window).
+  Same conversion, then PDF preview: with *-o*, write that PDF via
+  *labelutils*; otherwise label tool `print --preview` when available, else
+  *labelutils* temp PDF + desktop viewer (no paper).
 
 *-g, --generic*::
-  With *-p*/*--print*, also allow an enabled CUPS queue via *lp*(1) when
-  no label printer is available. Has no effect on *-P*/*--print-preview*.
+  With *-p*/*--print*, when no label printer is available, render a PDF
+  with *labelutils* and send it to an enabled CUPS queue via *lp*(1).
+
+*--sans*::
+  Document body uses the sans stack (default). Forwarded to label tools /
+  *labelutils.DocFonts*.
+
+*-T, --serif*::
+  Document body uses the serif stack.
+
+*-m, --monospace*::
+  Document body uses the monospace stack.
 
 *-x, --checked*::
   Emit checked todos (`- [x]`) instead of unchecked (`- [ ]`).

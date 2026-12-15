@@ -12,12 +12,16 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
-from typing import TextIO
+from typing import Literal, TextIO
 
 from parlang import NestMode, convert
 
 TEXT_DOMAIN = "par2do"
+
+# Document body face forwarded to label tools / labelutils.DocFonts.body.
+BodyFace = Literal["sans", "serif", "mono"]
 
 
 def init_i18n(argv0: str) -> gettext.NullTranslations:
@@ -61,21 +65,29 @@ def usage(out: TextIO) -> None:
     out.write("      --indented     ")
     out.write(_("parse indented style (children indented under parents)\n"))
     out.write("  -o, --output FILE  ")
-    out.write(_("write Markdown to FILE instead of standard output\n"))
+    out.write(
+        _("write Markdown to FILE; with -P write the preview PDF to FILE\n")
+    )
     out.write("  -p, --print        ")
     out.write(
-        _("print via xprinter or aclas (no Markdown on stdout)\n")
+        _("print via xprinter/aclas, or -g CUPS after labelutils render\n")
     )
     out.write("  -P, --print-preview ")
     out.write(
         _(
-            "open a PDF preview via xprinter/aclas `print --preview` (no paper)\n"
+            "PDF preview via label tool `--preview`, else labelutils + viewer\n"
         )
     )
     out.write("  -g, --generic      ")
     out.write(
-        _("with -p/--print, also allow a CUPS queue via lp(1)\n")
+        _("with -p, allow CUPS: render PDF via labelutils then lp(1)\n")
     )
+    out.write("      --sans         ")
+    out.write(_("document body uses the sans stack (default)\n"))
+    out.write("  -T, --serif        ")
+    out.write(_("document body uses the serif stack\n"))
+    out.write("  -m, --monospace    ")
+    out.write(_("document body uses the monospace stack\n"))
     out.write("  -x, --checked      ")
     out.write(_("emit checked todos (- [x]) instead of unchecked (- [ ])\n"))
     out.write("  -v, --verbose      ")
@@ -185,68 +197,63 @@ def _cups_queues() -> list[str]:
     return queues
 
 
-def _select_print_backend(
-    *,
-    preview: bool = False,
-    generic: bool = False,
-) -> tuple[str, str, list[str]] | None:
-    """Pick the first available backend: xprinter, then aclas.
+@dataclass(frozen=True)
+class PrintStyle:
+    """Render knobs passed down to label tools / labelutils."""
 
-    When *generic* is true and *preview* is false, fall back to an enabled
-    CUPS queue via ``lp``. ``-P``/``--print-preview`` never uses CUPS.
+    body: BodyFace = "sans"
 
-    Returns ``(kind, label, base_cmd)`` where *base_cmd* is ready for options
-    and the markdown path to be appended.
-    """
+
+def _select_label_backend() -> tuple[str, str, list[str]] | None:
+    """First available label tool: xprinter, then aclas."""
     for tool in ("xprinter", "aclas"):
         path = _label_tool_available(tool)
         if path:
             return tool, tool, [path, "print"]
-    if preview or not generic:
-        return None
-    lp = shutil.which("lp")
-    queues = _cups_queues()
-    if lp and queues:
-        return "cups", queues[0], [lp, "-d", queues[0]]
     return None
 
 
-def _print_markdown(
+def _select_cups_queue() -> tuple[str, list[str]] | None:
+    """Enabled CUPS queue as ``(name, lp -d name)``."""
+    lp = shutil.which("lp")
+    queues = _cups_queues()
+    if lp and queues:
+        return queues[0], [lp, "-d", queues[0]]
+    return None
+
+
+def _doc_fonts(style: PrintStyle):
+    """Build labelutils.DocFonts for *style* (import lazily)."""
+    from labelutils import DocFonts
+
+    return DocFonts(body=style.body).clamp()
+
+
+def _markdown_to_pdf(
+    markdown: str,
+    work: Path,
+    style: PrintStyle,
+) -> Path:
+    """Render todo Markdown to PDF via labelutils (WeasyPrint)."""
+    from labelutils import document_to_pdf
+
+    md_path = work / "job.md"
+    md_path.write_text(markdown, encoding="utf-8")
+    return document_to_pdf(md_path, work / "pdf", fonts=_doc_fonts(style))
+
+
+def _print_via_label(
     program: str,
     markdown: str,
     verbose: int,
     *,
-    preview: bool = False,
-    generic: bool = False,
+    preview: bool,
+    style: PrintStyle,
+    kind: str,
+    label: str,
+    base_cmd: list[str],
 ) -> int:
-    """Send markdown to the first available printer backend."""
-    backend = _select_print_backend(preview=preview, generic=generic)
-    if backend is None:
-        if preview:
-            return _error(
-                program,
-                _(
-                    "no label printer for --print-preview; connect xprinter or aclas "
-                    "(CUPS cannot open a preview window)"
-                ),
-            )
-        if generic:
-            return _error(
-                program,
-                _(
-                    "no printer available; connect xprinter or aclas, "
-                    "or configure a CUPS queue"
-                ),
-            )
-        return _error(
-            program,
-            _(
-                "no label printer available; connect xprinter or aclas "
-                "(use -g/--generic to allow CUPS)"
-            ),
-        )
-    kind, label, base_cmd = backend
-
+    """Hand Markdown + render flags to xprinter/aclas (they call labelutils)."""
     tmp_path: str | None = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -259,35 +266,28 @@ def _print_markdown(
             tmp.write(markdown)
             tmp_path = tmp.name
 
-        if kind in ("xprinter", "aclas"):
-            cmd = list(base_cmd)
-            if preview:
-                # Opens the desktop PDF viewer via xdg-open (no paper).
-                cmd.append("--preview")
-            cmd.extend(["--scale", "fit", tmp_path])
-            # Inherit stdout/stderr so preview: path / viewer errors are visible,
-            # and so the child can launch a GUI viewer normally.
-            run_kw: dict = {}
-        else:
-            cmd = list(base_cmd)
-            cmd.append(tmp_path)
-            # Capture only to surface CUPS errors in our message.
-            run_kw = {"capture_output": True, "text": True}
-
+        cmd = list(base_cmd)
+        if preview:
+            cmd.append("--preview")
+        cmd.extend(["--scale", "fit"])
+        # Only forward non-default face flags (older tools may lack --sans).
+        if style.body == "serif":
+            cmd.append("--serif")
+        elif style.body == "mono":
+            cmd.append("--monospace")
+        cmd.append(tmp_path)
         if verbose > 0:
             print(f"{program}: {' '.join(cmd)}", file=sys.stderr)
-        proc = subprocess.run(cmd, check=False, **run_kw)
+        # Inherit stdio so --preview can launch a GUI viewer.
+        proc = subprocess.run(cmd, check=False)
         if proc.returncode != 0:
-            detail = ""
-            if run_kw.get("capture_output"):
-                detail = (proc.stderr or proc.stdout or "").strip()
-            msg = _("print via {backend} failed with exit status {status}").format(
-                backend=label,
-                status=proc.returncode,
+            return _error(
+                program,
+                _("print via {backend} failed with exit status {status}").format(
+                    backend=label,
+                    status=proc.returncode,
+                ),
             )
-            if detail:
-                msg = f"{msg}: {detail}"
-            return _error(program, msg)
     except OSError as e:
         return _error(program, str(e))
     finally:
@@ -299,6 +299,208 @@ def _print_markdown(
     return 0
 
 
+def _print_via_cups(
+    program: str,
+    markdown: str,
+    verbose: int,
+    *,
+    style: PrintStyle,
+    queue: str,
+    lp_cmd: list[str],
+) -> int:
+    """Render with labelutils, then send the PDF to a CUPS queue via ``lp``."""
+    try:
+        with tempfile.TemporaryDirectory(prefix="par2do-cups-") as td:
+            work = Path(td)
+            try:
+                pdf = _markdown_to_pdf(markdown, work, style)
+            except ImportError as e:
+                return _error(
+                    program,
+                    _(
+                        "generic print needs python3-labelutils and weasyprint "
+                        "({detail})"
+                    ).format(detail=e),
+                )
+            except Exception as e:
+                return _error(
+                    program,
+                    _("labelutils render failed: {detail}").format(detail=e),
+                )
+            cmd = list(lp_cmd) + [str(pdf)]
+            if verbose > 0:
+                print(f"{program}: {' '.join(cmd)}", file=sys.stderr)
+            proc = subprocess.run(cmd, check=False, capture_output=True, text=True)
+            if proc.returncode != 0:
+                detail = (proc.stderr or proc.stdout or "").strip()
+                msg = _("print via {backend} failed with exit status {status}").format(
+                    backend=queue,
+                    status=proc.returncode,
+                )
+                if detail:
+                    msg = f"{msg}: {detail}"
+                return _error(program, msg)
+    except OSError as e:
+        return _error(program, str(e))
+    return 0
+
+
+def _preview_via_labelutils(
+    program: str,
+    markdown: str,
+    verbose: int,
+    *,
+    style: PrintStyle,
+    output: str | None = None,
+) -> int:
+    """Render PDF with labelutils.
+
+    * ``output`` set → write that PDF path (no viewer).
+    * else → temp PDF + desktop viewer.
+    """
+    open_viewer = output is None
+    if open_viewer:
+        try:
+            from labelutils import open_preview_file
+        except ImportError as e:
+            return _error(
+                program,
+                _(
+                    "print-preview needs xprinter/aclas, or python3-labelutils "
+                    "({detail})"
+                ).format(detail=e),
+            )
+    try:
+        td = tempfile.mkdtemp(prefix="par2do-preview-")
+        work = Path(td)
+        try:
+            pdf = _markdown_to_pdf(markdown, work, style)
+        except ImportError as e:
+            shutil.rmtree(td, ignore_errors=True)
+            return _error(
+                program,
+                _(
+                    "print-preview needs python3-labelutils and weasyprint "
+                    "({detail})"
+                ).format(detail=e),
+            )
+        except Exception as e:
+            shutil.rmtree(td, ignore_errors=True)
+            return _error(
+                program,
+                _("labelutils render failed: {detail}").format(detail=e),
+            )
+
+        if output is not None and output != "-":
+            final = Path(output)
+            if final.suffix.lower() != ".pdf":
+                final = Path(str(final) + ".pdf")
+            final.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(str(pdf), str(final))
+            shutil.rmtree(td, ignore_errors=True)
+            if verbose > 0:
+                print(f"{program}: wrote {final}", file=sys.stderr)
+            else:
+                print(f"preview: {final}", file=sys.stderr)
+            return 0
+
+        # Temp PDF for the viewer; keep the file after cleaning work intermediates.
+        fd, final_name = tempfile.mkstemp(prefix="par2do-preview-", suffix=".pdf")
+        os.close(fd)
+        final = Path(final_name)
+        shutil.move(str(pdf), str(final))
+        shutil.rmtree(td, ignore_errors=True)
+        if verbose > 0:
+            print(f"{program}: preview {final}", file=sys.stderr)
+        else:
+            print(f"preview: {final}", file=sys.stderr)
+        try:
+            from labelutils import open_preview_file
+
+            open_preview_file(final)
+        except Exception as e:
+            print(
+                f"{program}: {_('could not open viewer ({detail})').format(detail=e)}",
+                file=sys.stderr,
+            )
+    except OSError as e:
+        return _error(program, str(e))
+    return 0
+
+
+def _print_markdown(
+    program: str,
+    markdown: str,
+    verbose: int,
+    *,
+    preview: bool = False,
+    generic: bool = False,
+    style: PrintStyle | None = None,
+    output: str | None = None,
+) -> int:
+    """Convert is done; pass Markdown + style to a print/preview backend.
+
+    Label tools (xprinter/aclas) receive the ``.md`` and render via labelutils
+    themselves. Generic CUPS uses labelutils here, then ``lp`` on the PDF.
+    ``-P -o FILE`` always renders a PDF to *FILE* via labelutils (no viewer).
+    Preview without ``-o`` prefers label-tool ``--preview``, else labelutils.
+    """
+    style = style or PrintStyle()
+
+    # -P -o FILE: exact PDF path via labelutils (label tools use prefix_N.pdf).
+    if preview and output is not None and output != "-":
+        return _preview_via_labelutils(
+            program, markdown, verbose, style=style, output=output
+        )
+
+    label = _select_label_backend()
+    if label is not None:
+        kind, name, base_cmd = label
+        return _print_via_label(
+            program,
+            markdown,
+            verbose,
+            preview=preview,
+            style=style,
+            kind=kind,
+            label=name,
+            base_cmd=base_cmd,
+        )
+
+    if preview:
+        return _preview_via_labelutils(
+            program, markdown, verbose, style=style, output=None
+        )
+
+    if not generic:
+        return _error(
+            program,
+            _(
+                "no label printer available; connect xprinter or aclas "
+                "(use -g/--generic to allow CUPS)"
+            ),
+        )
+
+    cups = _select_cups_queue()
+    if cups is None:
+        return _error(
+            program,
+            _(
+                "no printer available; connect xprinter or aclas, "
+                "or configure a CUPS queue"
+            ),
+        )
+    queue, lp_cmd = cups
+    return _print_via_cups(
+        program,
+        markdown,
+        verbose,
+        style=style,
+        queue=queue,
+        lp_cmd=lp_cmd,
+    )
+
+
 def main(argv: list[str]) -> int:
     init_i18n(argv[0])
     program = os.path.basename(argv[0]) or "par2do"
@@ -306,7 +508,7 @@ def main(argv: list[str]) -> int:
     try:
         opts, files = getopt.gnu_getopt(
             argv[1:],
-            "t:o:pPgxvqh",
+            "t:o:pPgTmxvqh",
             [
                 "toc-offset=",
                 "nested",
@@ -315,6 +517,9 @@ def main(argv: list[str]) -> int:
                 "print",
                 "print-preview",
                 "generic",
+                "sans",
+                "serif",
+                "monospace",
                 "checked",
                 "verbose",
                 "quiet",
@@ -331,6 +536,7 @@ def main(argv: list[str]) -> int:
     do_print = False
     print_preview = False
     generic = False
+    body_face: BodyFace | None = None
     checked = False
     verbose = 0
 
@@ -369,6 +575,27 @@ def main(argv: list[str]) -> int:
             print_preview = True
         elif opt in ("-g", "--generic"):
             generic = True
+        elif opt == "--sans":
+            if body_face is not None and body_face != "sans":
+                return _error(
+                    program,
+                    _("cannot combine --sans, -T/--serif, and -m/--monospace"),
+                )
+            body_face = "sans"
+        elif opt in ("-T", "--serif"):
+            if body_face is not None and body_face != "serif":
+                return _error(
+                    program,
+                    _("cannot combine --sans, -T/--serif, and -m/--monospace"),
+                )
+            body_face = "serif"
+        elif opt in ("-m", "--monospace"):
+            if body_face is not None and body_face != "mono":
+                return _error(
+                    program,
+                    _("cannot combine --sans, -T/--serif, and -m/--monospace"),
+                )
+            body_face = "mono"
         elif opt in ("-x", "--checked"):
             checked = True
 
@@ -396,15 +623,27 @@ def main(argv: list[str]) -> int:
         result += "\n"
 
     if do_print:
-        # -p prints via xprinter; do not emit Markdown on stdout.
-        if out_path is not None and out_path != "-":
+        # Print/preview: no Markdown on stdout.
+        # -P -o FILE → PDF at FILE (handled inside _print_markdown).
+        # -p -o FILE → keep a Markdown copy alongside printing.
+        if (
+            not print_preview
+            and out_path is not None
+            and out_path != "-"
+        ):
             try:
                 with open(out_path, "w", encoding="utf-8") as fh:
                     fh.write(result)
             except OSError as e:
                 return _error(program, str(e))
         return _print_markdown(
-            program, result, verbose, preview=print_preview, generic=generic
+            program,
+            result,
+            verbose,
+            preview=print_preview,
+            generic=generic,
+            style=PrintStyle(body=body_face or "sans"),
+            output=out_path,
         )
 
     if out_path is None or out_path == "-":

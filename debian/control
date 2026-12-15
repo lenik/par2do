@@ -11,7 +11,9 @@ Package: par2do
 Architecture: any
 Depends:
     python3,
+    python3-labelutils (>= 0.1.5),
     ${misc:Depends}
+Recommends: weasyprint, python3-markdown, python3-pymdownx
 Suggests: xprinter-tools | aclas-tools, cups-client
 Replaces: par2md
 Conflicts: par2md
@@ -20,8 +22,8 @@ Description: convert simple parlang outlines to Markdown
  par2do converts simple parlang (packup) outline text into Markdown
  documents with section headings and checkbox todo items. It supports
  indented and nested outline styles, with optional heading level offset.
- The -p/--print option sends the result through xprinter(1) or
- aclas(1); pass -g/--generic to also allow an enabled CUPS queue via
- lp(1).
+ Print (-p) prefers xprinter(1)/aclas(1) and passes render flags through;
+ with -g/--generic it renders a PDF via labelutils then sends it to CUPS
+ with lp(1).
 
 

@@ -69,9 +69,10 @@ Example result:
 | `-t`, `--toc-offset N` | Title heading level (default 1) |
 | `--nested` / `--indented` | Force nesting style |
 | `-o`, `--output FILE` | Write to FILE |
-| `-p`, `--print` | Print via xprinter or aclas |
-| `-P`, `--print-preview` | Open PDF preview via xprinter/aclas `--preview` (no paper) |
-| `-g`, `--generic` | With `-p`, also allow a CUPS queue via `lp` |
+| `-p`, `--print` | Print via xprinter/aclas (pass-through), or `-g` CUPS after labelutils PDF |
+| `-P`, `--print-preview` | PDF preview; with `-o FILE` write that PDF (else viewer) |
+| `-g`, `--generic` | With `-p`, render via labelutils then `lp` to CUPS |
+| `--sans` / `-T`/`--serif` / `-m`/`--monospace` | Body face (forwarded to labelutils / label tools) |
 | `-x`, `--checked` | Emit `- [x]` instead of `- [ ]` |
 | `-v` / `-q` | Verbose / quiet |
 | `-h` / `--version` | Help / version |

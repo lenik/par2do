@@ -69,9 +69,10 @@ Responsive design fixes
 | `-t`, `--toc-offset N` | 标题级别（默认 1） |
 | `--nested` / `--indented` | 强制嵌套风格 |
 | `-o`, `--output FILE` | 写入 FILE |
-| `-p`, `--print` | 通过 xprinter 或 aclas 打印 |
-| `-P`, `--print-preview` | 用 xprinter/aclas `--preview` 打开 PDF 预览（不出纸） |
-| `-g`, `--generic` | 配合 `-p`，无标签机时也允许 CUPS/`lp` |
+| `-p`, `--print` | 经 xprinter/aclas 下传打印；或 `-g` 用 labelutils 渲染后送 CUPS |
+| `-P`, `--print-preview` | PDF 预览；配合 `-o FILE` 写入该 PDF（否则打开查看器） |
+| `-g`, `--generic` | 配合 `-p`：labelutils 渲染 PDF，再 `lp` 到 CUPS |
+| `--sans` / `-T`/`--serif` / `-m`/`--monospace` | 正文字体栈（下传给 labelutils / 标签工具） |
 | `-x`, `--checked` | 输出 `- [x]` 而非 `- [ ]` |
 | `-v` / `-q` | 详细 / 安静 |
 | `-h` / `--version` | 帮助 / 版本 |
