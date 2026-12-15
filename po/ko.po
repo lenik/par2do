@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: par2do\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 23:28+0800\n"
+"POT-Creation-Date: 2026-12-15 13:54+0800\n"
 "Language: ko\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -33,84 +33,87 @@ msgstr "들여쓰기 스타일 구문 분석(자식을 부모 아래에 들여�
 msgid "write Markdown to FILE instead of standard output\n"
 msgstr "표준 출력 대신 FILE에 Markdown 기록\n"
 
-#: src/par2do.py:66
-msgid "print via `xprinter print --scale fit` (no Markdown on stdout)\n"
-msgstr "`xprinter print --scale fit`로 인쇄(표준 출력에 Markdown 없음)\n"
-
 #: src/par2do.py:68
+msgid "print via first available backend: xprinter, aclas, or CUPS (no Markdown on stdout)\n"
+msgstr "사용 가능한 첫 백엔드로 인쇄: xprinter, aclas 또는 CUPS (stdout에 Markdown 없음)\n"
+
+#: src/par2do.py:75
+msgid "dry-run print (xprinter --check / aclas --preview / held CUPS job)\n"
+msgstr "테스트 인쇄 (xprinter --check / aclas --preview / 보류 CUPS 작업)\n"
+
+#: src/par2do.py:79
 msgid "emit checked todos (- [x]) instead of unchecked (- [ ])\n"
 msgstr "미완료(- [ ]) 대신 완료된 할 일(- [x]) 출력\n"
 
-#: src/par2do.py:70
+#: src/par2do.py:81
 msgid "repeat for more verbose loggings\n"
 msgstr "더 자세한 로그를 보려면 반복 지정\n"
 
-#: src/par2do.py:72
+#: src/par2do.py:83
 msgid "show less logging messages\n"
 msgstr "로그 메시지를 더 적게 표시\n"
 
-#: src/par2do.py:74
+#: src/par2do.py:85
 msgid "display this help and exit\n"
 msgstr "도움말을 표시하고 종료\n"
 
-#: src/par2do.py:76
+#: src/par2do.py:87
 msgid "output version information and exit\n"
 msgstr "버전 정보를 표시하고 종료\n"
 
-#: src/par2do.py:80
+#: src/par2do.py:91
 msgid ""
 "By default the nesting style is auto-detected: indented input uses\n"
 "indentation; otherwise nested blank-line grouping is used.\n"
 msgstr "기본적으로 중첩 스타일을 자동 감지합니다. 들여쓰기가 있으면 들여쓰기 스타일, 아니면 빈 줄 그룹의 중첩 스타일을 사용합니다.\n"
 
-#: src/par2do.py:84
+#: src/par2do.py:95
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "버그 보고: <{email}>\n"
 
-#: src/par2do.py:89
+#: src/par2do.py:100
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "Copyright (C) {year} {author}\n"
 
-#: src/par2do.py:90
+#: src/par2do.py:101
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "라이선스 AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/par2do.py:91
+#: src/par2do.py:102
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "이것은 자유 소프트웨어이며 자유롭게 수정 및 재배포할 수 있습니다.\n"
 
-#: src/par2do.py:92
+#: src/par2do.py:103
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "이 프로젝트는 AI 착취와 AI 패권에 반대합니다.\n"
 
-#: src/par2do.py:95
+#: src/par2do.py:106
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "이 프로젝트는 무비판적 MIT식 라이선스와 정치적으로 어리석은 BSD식 라이선스를 거부합니다.\n"
 
-#: src/par2do.py:99
+#: src/par2do.py:110
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "법이 허용하는 한 어떠한 보증도 없습니다.\n"
 
-#: src/par2do.py:118
-msgid "xprinter not found; install xprinter to use --print"
-msgstr "xprinter를 찾을 수 없습니다. --print를 쓰려면 xprinter를 설치하세요"
+#: src/par2do.py:217
+msgid "no printer available; install/connect xprinter or aclas, or configure a CUPS queue for --print/--print-test"
+msgstr "사용 가능한 프린터가 없습니다. xprinter 또는 aclas를 설치/연결하거나 --print/--print-test용 CUPS 대기열을 설정하세요"
 
-#: src/par2do.py:138
-#, python-brace-format
-msgid "xprinter print failed with exit status {status}"
-msgstr "xprinter print가 종료 상태 {status}로 실패했습니다"
+#: src/par2do.py:253
+msgid "print via {backend} failed with exit status {status}"
+msgstr "{backend}로 인쇄 실패 (종료 상태 {status})"
 
-#: src/par2do.py:199
+#: src/par2do.py:330
 #, python-brace-format
 msgid "invalid toc-offset: {value}"
 msgstr "잘못된 toc-offset: {value}"
 
-#: src/par2do.py:201
+#: src/par2do.py:332
 msgid "toc-offset must be >= 1"
 msgstr "toc-offset는 1 이상이어야 합니다"
 
-#: src/par2do.py:204 src/par2do.py:208
+#: src/par2do.py:335 src/par2do.py:339
 msgid "cannot combine --nested and --indented"
 msgstr "--nested와 --indented를 함께 쓸 수 없습니다"

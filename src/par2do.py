@@ -63,7 +63,18 @@ def usage(out: TextIO) -> None:
     out.write("  -o, --output FILE  ")
     out.write(_("write Markdown to FILE instead of standard output\n"))
     out.write("  -p, --print        ")
-    out.write(_("print via `xprinter print --scale fit` (no Markdown on stdout)\n"))
+    out.write(
+        _(
+            "print via first available backend: xprinter, aclas, or CUPS "
+            "(no Markdown on stdout)\n"
+        )
+    )
+    out.write("      --print-test   ")
+    out.write(
+        _(
+            "dry-run print (xprinter --check / aclas --preview / held CUPS job)\n"
+        )
+    )
     out.write("  -x, --checked      ")
     out.write(_("emit checked todos (- [x]) instead of unchecked (- [ ])\n"))
     out.write("  -v, --verbose      ")
@@ -111,11 +122,103 @@ def _read_input(path: str) -> str:
         return fh.read()
 
 
-def _print_markdown(program: str, markdown: str, verbose: int) -> int:
-    """Send markdown to the label printer via ``xprinter print``."""
-    xprinter = shutil.which("xprinter")
-    if not xprinter:
-        return _error(program, _("xprinter not found; install xprinter to use --print"))
+def _run_quiet(cmd: list[str]) -> int:
+    """Run *cmd*; return exit status (non-zero on OSError)."""
+    try:
+        return subprocess.run(
+            cmd,
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        ).returncode
+    except OSError:
+        return 1
+
+
+def _label_tool_available(tool: str) -> str | None:
+    """Return the tool path if ``list`` finds a device the tool can drive.
+
+    ``TOOL list`` reports any ``/dev/usb/lp*`` node (unfiltered). Confirm with
+    ``TOOL status -q``, which succeeds only when a model plugin matches.
+    """
+    path = shutil.which(tool)
+    if not path:
+        return None
+    if _run_quiet([path, "list"]) != 0:
+        return None
+    if _run_quiet([path, "status", "-q"]) != 0:
+        return None
+    return path
+
+
+def _cups_queues() -> list[str]:
+    """Enabled, accepting CUPS queue names (idle or processing)."""
+    lpstat = shutil.which("lpstat")
+    if not lpstat:
+        return []
+    try:
+        proc = subprocess.run(
+            [lpstat, "-p"],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return []
+    if proc.returncode != 0:
+        return []
+    queues: list[str] = []
+    for line in proc.stdout.splitlines():
+        # "printer NAME is idle.  enabled since ..."
+        # "printer NAME disabled since ..."
+        parts = line.split()
+        if len(parts) < 4 or parts[0] != "printer":
+            continue
+        name = parts[1]
+        if " disabled " in f" {line} ":
+            continue
+        if " is idle." in line or " is printing." in line or " is processing." in line:
+            queues.append(name)
+        elif "enabled" in line and "disabled" not in line:
+            queues.append(name)
+    return queues
+
+
+def _select_print_backend() -> tuple[str, str, list[str]] | None:
+    """Pick the first available backend: xprinter, aclas, then CUPS.
+
+    Returns ``(kind, label, base_cmd)`` where *base_cmd* is ready for options
+    and the markdown path to be appended.
+    """
+    for tool in ("xprinter", "aclas"):
+        path = _label_tool_available(tool)
+        if path:
+            return tool, tool, [path, "print"]
+    lp = shutil.which("lp")
+    queues = _cups_queues()
+    if lp and queues:
+        return "cups", queues[0], [lp, "-d", queues[0]]
+    return None
+
+
+def _print_markdown(
+    program: str,
+    markdown: str,
+    verbose: int,
+    *,
+    check: bool = False,
+) -> int:
+    """Send markdown to the first available printer backend."""
+    backend = _select_print_backend()
+    if backend is None:
+        return _error(
+            program,
+            _(
+                "no printer available; install/connect xprinter or aclas, "
+                "or configure a CUPS queue for --print/--print-test"
+            ),
+        )
+    kind, label, base_cmd = backend
 
     tmp_path: str | None = None
     try:
@@ -128,17 +231,43 @@ def _print_markdown(program: str, markdown: str, verbose: int) -> int:
         ) as tmp:
             tmp.write(markdown)
             tmp_path = tmp.name
-        cmd = [xprinter, "print", "--scale", "fit", tmp_path]
+
+        if kind in ("xprinter", "aclas"):
+            cmd = list(base_cmd)
+            if check:
+                # xprinter: --check; aclas: --preview (no paper output).
+                cmd.append("--check" if kind == "xprinter" else "--preview")
+            cmd.extend(["--scale", "fit", tmp_path])
+        else:
+            # CUPS: dry-run holds the job then cancels it.
+            cmd = list(base_cmd)
+            if check:
+                cmd.extend(["-o", "job-hold-until=indefinite"])
+            cmd.append(tmp_path)
+
         if verbose > 0:
             print(f"{program}: {' '.join(cmd)}", file=sys.stderr)
-        proc = subprocess.run(cmd, check=False)
+        proc = subprocess.run(cmd, check=False, capture_output=True, text=True)
         if proc.returncode != 0:
-            return _error(
-                program,
-                _("xprinter print failed with exit status {status}").format(
-                    status=proc.returncode
-                ),
+            detail = (proc.stderr or proc.stdout or "").strip()
+            msg = _("print via {backend} failed with exit status {status}").format(
+                backend=label,
+                status=proc.returncode,
             )
+            if detail:
+                msg = f"{msg}: {detail}"
+            return _error(program, msg)
+        if kind == "cups" and check:
+            # Cancel the held job so nothing is printed.
+            job = ""
+            for line in (proc.stdout or "").splitlines():
+                # "request id is QUEUE-N (1 file(s))"
+                if "request id is " in line:
+                    job = line.split("request id is ", 1)[1].split()[0]
+                    break
+            cancel = shutil.which("cancel")
+            if cancel and job:
+                subprocess.run([cancel, job], check=False, capture_output=True)
     except OSError as e:
         return _error(program, str(e))
     finally:
@@ -164,6 +293,7 @@ def main(argv: list[str]) -> int:
                 "indented",
                 "output=",
                 "print",
+                "print-test",
                 "checked",
                 "verbose",
                 "quiet",
@@ -178,6 +308,7 @@ def main(argv: list[str]) -> int:
     mode = NestMode.AUTO
     out_path: str | None = None
     do_print = False
+    print_check = False
     checked = False
     verbose = 0
 
@@ -211,6 +342,9 @@ def main(argv: list[str]) -> int:
             out_path = arg
         elif opt in ("-p", "--print"):
             do_print = True
+        elif opt == "--print-test":
+            do_print = True
+            print_check = True
         elif opt in ("-x", "--checked"):
             checked = True
 
@@ -245,7 +379,7 @@ def main(argv: list[str]) -> int:
                     fh.write(result)
             except OSError as e:
                 return _error(program, str(e))
-        return _print_markdown(program, result, verbose)
+        return _print_markdown(program, result, verbose, check=print_check)
 
     if out_path is None or out_path == "-":
         sys.stdout.write(result)

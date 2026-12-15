@@ -1,3 +1,12 @@
+par2do (0.0.4) unstable; urgency=medium
+
+  * Add --print-test for dry-run printing (xprinter `--check`, aclas
+    `--preview`, or a held CUPS job).
+  * Auto-select --print backend: xprinter, then aclas (via `list` /
+    `status -q`), then an enabled CUPS queue.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 15 Dec 2026 13:55:00 +0800
+
 par2do (0.0.3) unstable; urgency=medium
 
   * Rename package and repository from par2md to par2do.

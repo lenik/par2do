@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: par2do 3b1f339-dirty\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 23:28+0800\n"
+"POT-Creation-Date: 2026-12-15 13:54+0800\n"
 "PO-Revision-Date: 2026-04-24 22:31+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -40,84 +40,88 @@ msgstr ""
 msgid "write Markdown to FILE instead of standard output\n"
 msgstr ""
 
-#: src/par2do.py:66
-msgid "print via `xprinter print --scale fit` (no Markdown on stdout)\n"
+#: src/par2do.py:68
+msgid "print via first available backend: xprinter, aclas, or CUPS (no Markdown on stdout)\n"
 msgstr ""
 
-#: src/par2do.py:68
+#: src/par2do.py:75
+msgid "dry-run print (xprinter --check / aclas --preview / held CUPS job)\n"
+msgstr ""
+
+#: src/par2do.py:79
 msgid "emit checked todos (- [x]) instead of unchecked (- [ ])\n"
 msgstr ""
 
-#: src/par2do.py:70
+#: src/par2do.py:81
 msgid "repeat for more verbose loggings\n"
 msgstr ""
 
-#: src/par2do.py:72
+#: src/par2do.py:83
 msgid "show less logging messages\n"
 msgstr ""
 
-#: src/par2do.py:74
+#: src/par2do.py:85
 msgid "display this help and exit\n"
 msgstr ""
 
-#: src/par2do.py:76
+#: src/par2do.py:87
 msgid "output version information and exit\n"
 msgstr ""
 
-#: src/par2do.py:80
+#: src/par2do.py:91
 msgid ""
 "By default the nesting style is auto-detected: indented input uses\n"
 "indentation; otherwise nested blank-line grouping is used.\n"
 msgstr ""
 
-#: src/par2do.py:84
+#: src/par2do.py:95
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr ""
 
-#: src/par2do.py:89
+#: src/par2do.py:100
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr ""
 
-#: src/par2do.py:90
+#: src/par2do.py:101
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr ""
 
-#: src/par2do.py:91
+#: src/par2do.py:102
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr ""
 
-#: src/par2do.py:92
+#: src/par2do.py:103
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr ""
 
-#: src/par2do.py:95
+#: src/par2do.py:106
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr ""
 
-#: src/par2do.py:99
+#: src/par2do.py:110
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr ""
 
-#: src/par2do.py:118
-msgid "xprinter not found; install xprinter to use --print"
+#: src/par2do.py:217
+msgid "no printer available; install/connect xprinter or aclas, or configure a CUPS queue for --print/--print-test"
 msgstr ""
 
-#: src/par2do.py:138
+#: src/par2do.py:253
 #, python-brace-format
-msgid "xprinter print failed with exit status {status}"
+msgid "print via {backend} failed with exit status {status}"
 msgstr ""
 
-#: src/par2do.py:199
+#: src/par2do.py:330
 #, python-brace-format
 msgid "invalid toc-offset: {value}"
 msgstr ""
 
-#: src/par2do.py:201
+#: src/par2do.py:332
 msgid "toc-offset must be >= 1"
 msgstr ""
 
-#: src/par2do.py:204 src/par2do.py:208
+#: src/par2do.py:335 src/par2do.py:339
 msgid "cannot combine --nested and --indented"
 msgstr ""

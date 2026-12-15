@@ -61,11 +61,17 @@ todos; runs of `1.`-style numbers are renumbered in order inside each section.
   Write Markdown to _FILE_ instead of standard output.
 
 *-p, --print*::
-  Send the Markdown result to the label printer by running
-  *xprinter print --scale fit* on a temporary `.md` file.
-  Requires *xprinter*(1) on ``PATH``.
+  Send the Markdown result to the first available printer backend, tried in
+  order: *xprinter*(1) (when `xprinter list` / `status -q` succeed),
+  *aclas*(1) (same via `aclas list`), then an enabled CUPS queue via *lp*(1).
+  Label backends use `print --scale fit` on a temporary `.md` file.
   Does not write Markdown to standard output; use *-o* if a file copy is
   also needed.
+
+*--print-test*::
+  Like *--print*, but dry-run only: *xprinter* uses `print --check
+  --scale fit`, *aclas* uses `print --preview --scale fit`, and CUPS
+  submits a held job then cancels it.
 
 *-x, --checked*::
   Emit checked todos (`- [x]`) instead of unchecked (`- [ ]`).
