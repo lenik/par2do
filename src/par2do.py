@@ -88,6 +88,12 @@ def usage(out: TextIO) -> None:
     out.write(_("document body uses the serif stack\n"))
     out.write("  -m, --monospace    ")
     out.write(_("document body uses the monospace stack\n"))
+    out.write("      --font-size SIZE")
+    out.write(_("body font-size (CSS length; default unit pt, default 11)\n"))
+    out.write("      --font-weight W ")
+    out.write(
+        _("body font-weight (light|regular|bold|… or 100..900)\n")
+    )
     out.write("  -x, --checked      ")
     out.write(_("emit checked todos (- [x]) instead of unchecked (- [ ])\n"))
     out.write("  -v, --verbose      ")
@@ -202,6 +208,9 @@ class PrintStyle:
     """Render knobs passed down to label tools / labelutils."""
 
     body: BodyFace = "sans"
+    # Raw CLI strings; parsed when building DocFonts / forwarding flags.
+    font_size: str | None = None
+    font_weight: str | None = None
 
 
 def _select_label_backend() -> tuple[str, str, list[str]] | None:
@@ -224,9 +233,21 @@ def _select_cups_queue() -> tuple[str, list[str]] | None:
 
 def _doc_fonts(style: PrintStyle):
     """Build labelutils.DocFonts for *style* (import lazily)."""
-    from labelutils import DocFonts
+    from labelutils import (
+        DEFAULT_DOC_BODY_FONT_PT,
+        DocFonts,
+        parse_font_weight,
+        parse_length_pt,
+    )
 
-    return DocFonts(body=style.body).clamp()
+    size_pt = parse_length_pt(
+        style.font_size,
+        default_unit="pt",
+        default=DEFAULT_DOC_BODY_FONT_PT,
+    )
+    assert size_pt is not None
+    weight = parse_font_weight(style.font_weight)
+    return DocFonts(body=style.body, size_pt=size_pt, weight=weight).clamp()
 
 
 def _markdown_to_pdf(
@@ -275,6 +296,10 @@ def _print_via_label(
             cmd.append("--serif")
         elif style.body == "mono":
             cmd.append("--monospace")
+        if style.font_size:
+            cmd.extend(["--font-size", style.font_size])
+        if style.font_weight:
+            cmd.extend(["--font-weight", style.font_weight])
         cmd.append(tmp_path)
         if verbose > 0:
             print(f"{program}: {' '.join(cmd)}", file=sys.stderr)
@@ -520,6 +545,8 @@ def main(argv: list[str]) -> int:
                 "sans",
                 "serif",
                 "monospace",
+                "font-size=",
+                "font-weight=",
                 "checked",
                 "verbose",
                 "quiet",
@@ -537,6 +564,8 @@ def main(argv: list[str]) -> int:
     print_preview = False
     generic = False
     body_face: BodyFace | None = None
+    font_size: str | None = None
+    font_weight: str | None = None
     checked = False
     verbose = 0
 
@@ -596,6 +625,10 @@ def main(argv: list[str]) -> int:
                     _("cannot combine --sans, -T/--serif, and -m/--monospace"),
                 )
             body_face = "mono"
+        elif opt == "--font-size":
+            font_size = arg
+        elif opt == "--font-weight":
+            font_weight = arg
         elif opt in ("-x", "--checked"):
             checked = True
 
@@ -636,13 +669,24 @@ def main(argv: list[str]) -> int:
                     fh.write(result)
             except OSError as e:
                 return _error(program, str(e))
+        style = PrintStyle(
+            body=body_face or "sans",
+            font_size=font_size,
+            font_weight=font_weight,
+        )
+        if style.font_size is not None or style.font_weight is not None:
+            # Validate early (same parsers labelutils uses).
+            try:
+                _doc_fonts(style)
+            except (ImportError, ValueError) as e:
+                return _error(program, str(e))
         return _print_markdown(
             program,
             result,
             verbose,
             preview=print_preview,
             generic=generic,
-            style=PrintStyle(body=body_face or "sans"),
+            style=style,
             output=out_path,
         )
 

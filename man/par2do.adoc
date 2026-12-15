@@ -89,6 +89,15 @@ todos; runs of `1.`-style numbers are renumbered in order inside each section.
 *-m, --monospace*::
   Document body uses the monospace stack.
 
+*--font-size* _SIZE_::
+  Body font-size (CSS length; default unit *pt*, default *11*). Forwarded to
+  label tools / *labelutils*.
+
+*--font-weight* _WEIGHT_::
+  Body font-weight: *light* / *regular* / *medium* / *bold* / … or *100*..*900*.
+  Emitted as CSS; WeasyPrint + fontconfig select the matching face from the
+  family (labelutils does not synthesize a custom face).
+
 *-x, --checked*::
   Emit checked todos (`- [x]`) instead of unchecked (`- [ ]`).
 

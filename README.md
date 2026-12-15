@@ -73,6 +73,8 @@ Example result:
 | `-P`, `--print-preview` | PDF preview; with `-o FILE` write that PDF (else viewer) |
 | `-g`, `--generic` | With `-p`, render via labelutils then `lp` to CUPS |
 | `--sans` / `-T`/`--serif` / `-m`/`--monospace` | Body face (forwarded to labelutils / label tools) |
+| `--font-size` _SIZE_ | Body size (CSS length; default unit pt) |
+| `--font-weight` _WEIGHT_ | Body weight (`light`/`bold`/… or `100`..`900`) |
 | `-x`, `--checked` | Emit `- [x]` instead of `- [ ]` |
 | `-v` / `-q` | Verbose / quiet |
 | `-h` / `--version` | Help / version |
