@@ -70,7 +70,7 @@ Responsive design fixes
 | `--nested` / `--indented` | 强制嵌套风格 |
 | `-o`, `--output FILE` | 写入 FILE |
 | `-p`, `--print` | 按可用顺序打印：xprinter、aclas，或 CUPS |
-| `--print-test` | 试打印（xprinter `--check` / aclas `--preview` / 挂起 CUPS） |
+| `--print-test` | 试打印（标签机 `--preview` / 挂起 CUPS，不出纸） |
 | `-x`, `--checked` | 输出 `- [x]` 而非 `- [ ]` |
 | `-v` / `-q` | 详细 / 安静 |
 | `-h` / `--version` | 帮助 / 版本 |

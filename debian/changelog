@@ -1,7 +1,7 @@
 par2do (0.0.4) unstable; urgency=medium
 
-  * Add --print-test for dry-run printing (xprinter `--check`, aclas
-    `--preview`, or a held CUPS job).
+  * Add --print-test for dry-run printing (label `--preview`, or a held
+    CUPS job).
   * Auto-select --print backend: xprinter, then aclas (via `list` /
     `status -q`), then an enabled CUPS queue.
 

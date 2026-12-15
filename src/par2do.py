@@ -70,11 +70,7 @@ def usage(out: TextIO) -> None:
         )
     )
     out.write("      --print-test   ")
-    out.write(
-        _(
-            "dry-run print (xprinter --check / aclas --preview / held CUPS job)\n"
-        )
-    )
+    out.write(_("dry-run print (label --preview / held CUPS job); no paper\n"))
     out.write("  -x, --checked      ")
     out.write(_("emit checked todos (- [x]) instead of unchecked (- [ ])\n"))
     out.write("  -v, --verbose      ")
@@ -235,8 +231,8 @@ def _print_markdown(
         if kind in ("xprinter", "aclas"):
             cmd = list(base_cmd)
             if check:
-                # xprinter: --check; aclas: --preview (no paper output).
-                cmd.append("--check" if kind == "xprinter" else "--preview")
+                # Dry-run: both xprinter and aclas use --preview.
+                cmd.append("--preview")
             cmd.extend(["--scale", "fit", tmp_path])
         else:
             # CUPS: dry-run holds the job then cancels it.

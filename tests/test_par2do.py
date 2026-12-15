@@ -336,7 +336,7 @@ class CliTests(unittest.TestCase):
             self.assertEqual(lp_calls[0][:3], ["/usr/bin/lp", "-d", "ACLAS_LPBCCFN"])
             self.assertTrue(lp_calls[0][3].endswith(".md"))
 
-    def test_print_test_uses_check_on_xprinter(self) -> None:
+    def test_print_test_uses_preview_on_xprinter(self) -> None:
         with TemporaryDirectory() as tmp:
             inp = Path(tmp) / "in.par"
             inp.write_text("Hi\n\nSec\n    one\n", encoding="utf-8")
@@ -369,7 +369,7 @@ class CliTests(unittest.TestCase):
             self.assertEqual(len(print_calls), 1)
             self.assertEqual(
                 print_calls[0][:5],
-                ["/usr/bin/xprinter", "print", "--check", "--scale", "fit"],
+                ["/usr/bin/xprinter", "print", "--preview", "--scale", "fit"],
             )
             self.assertTrue(print_calls[0][5].endswith(".md"))
 

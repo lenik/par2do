@@ -69,9 +69,9 @@ todos; runs of `1.`-style numbers are renumbered in order inside each section.
   also needed.
 
 *--print-test*::
-  Like *--print*, but dry-run only: *xprinter* uses `print --check
-  --scale fit`, *aclas* uses `print --preview --scale fit`, and CUPS
-  submits a held job then cancels it.
+  Like *--print*, but dry-run only: label backends (*xprinter* / *aclas*)
+  use `print --preview --scale fit`; CUPS submits a held job then cancels
+  it.
 
 *-x, --checked*::
   Emit checked todos (`- [x]`) instead of unchecked (`- [ ]`).

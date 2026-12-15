@@ -70,7 +70,7 @@ Example result:
 | `--nested` / `--indented` | Force nesting style |
 | `-o`, `--output FILE` | Write to FILE |
 | `-p`, `--print` | Print via first available: xprinter, aclas, or CUPS |
-| `--print-test` | Dry-run print (xprinter `--check` / aclas `--preview` / held CUPS) |
+| `--print-test` | Dry-run print (label `--preview` / held CUPS; no paper) |
 | `-x`, `--checked` | Emit `- [x]` instead of `- [ ]` |
 | `-v` / `-q` | Verbose / quiet |
 | `-h` / `--version` | Help / version |

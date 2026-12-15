@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: par2do\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 13:54+0800\n"
+"POT-Creation-Date: 2026-12-15 13:58+0800\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -37,83 +37,84 @@ msgstr "将 Markdown 写入 FILE 而非标准输出\n"
 msgid "print via first available backend: xprinter, aclas, or CUPS (no Markdown on stdout)\n"
 msgstr "通过首个可用后端打印：xprinter、aclas 或 CUPS（不向标准输出写 Markdown）\n"
 
-#: src/par2do.py:75
-msgid "dry-run print (xprinter --check / aclas --preview / held CUPS job)\n"
-msgstr "试打印（xprinter --check / aclas --preview / 挂起的 CUPS 作业）\n"
+#: src/par2do.py:73
+msgid "dry-run print (label --preview / held CUPS job); no paper\n"
+msgstr "试打印（标签机 --preview / 挂起的 CUPS 作业）；不出纸\n"
 
-#: src/par2do.py:79
+#: src/par2do.py:75
 msgid "emit checked todos (- [x]) instead of unchecked (- [ ])\n"
 msgstr "输出已勾选待办（- [x]）而非未勾选（- [ ]）\n"
 
-#: src/par2do.py:81
+#: src/par2do.py:77
 msgid "repeat for more verbose loggings\n"
 msgstr "重复使用以输出更多详细日志\n"
 
-#: src/par2do.py:83
+#: src/par2do.py:79
 msgid "show less logging messages\n"
 msgstr "显示更少的日志消息\n"
 
-#: src/par2do.py:85
+#: src/par2do.py:81
 msgid "display this help and exit\n"
 msgstr "显示此帮助并退出\n"
 
-#: src/par2do.py:87
+#: src/par2do.py:83
 msgid "output version information and exit\n"
 msgstr "输出版本信息并退出\n"
 
-#: src/par2do.py:91
+#: src/par2do.py:87
 msgid ""
 "By default the nesting style is auto-detected: indented input uses\n"
 "indentation; otherwise nested blank-line grouping is used.\n"
 msgstr "默认自动检测嵌套风格：有缩进则用缩进式，否则用空行分组的嵌套式。\n"
 
-#: src/par2do.py:95
+#: src/par2do.py:91
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "报告问题到：<{email}>\n"
 
-#: src/par2do.py:100
+#: src/par2do.py:96
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "版权所有 (C) {year} {author}\n"
 
-#: src/par2do.py:101
+#: src/par2do.py:97
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "许可证 AGPL-3.0-or-later：<https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/par2do.py:102
+#: src/par2do.py:98
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "这是自由软件：你可以自由修改并重新分发。\n"
 
-#: src/par2do.py:103
+#: src/par2do.py:99
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "本项目反对 AI 剥削与 AI 霸权。\n"
 
-#: src/par2do.py:106
+#: src/par2do.py:102
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "本项目反对无脑 MIT 式许可证和政治愚蠢 BSD 式许可证。\n"
 
-#: src/par2do.py:110
+#: src/par2do.py:106
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "在法律允许范围内，不提供任何担保。\n"
 
-#: src/par2do.py:217
+#: src/par2do.py:213
 msgid "no printer available; install/connect xprinter or aclas, or configure a CUPS queue for --print/--print-test"
 msgstr "没有可用打印机；请安装/连接 xprinter 或 aclas，或为 --print/--print-test 配置 CUPS 队列"
 
-#: src/par2do.py:253
+#: src/par2do.py:249
+#, python-brace-format
 msgid "print via {backend} failed with exit status {status}"
 msgstr "通过 {backend} 打印失败，退出状态 {status}"
 
-#: src/par2do.py:330
+#: src/par2do.py:326
 #, python-brace-format
 msgid "invalid toc-offset: {value}"
 msgstr "无效的 toc-offset：{value}"
 
-#: src/par2do.py:332
+#: src/par2do.py:328
 msgid "toc-offset must be >= 1"
 msgstr "toc-offset 必须 >= 1"
 
-#: src/par2do.py:335 src/par2do.py:339
+#: src/par2do.py:331 src/par2do.py:335
 msgid "cannot combine --nested and --indented"
 msgstr "不能同时使用 --nested 与 --indented"
