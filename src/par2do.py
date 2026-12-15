@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 # Copyright (C) 2026 Lenik <par2do@bodz.net>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -38,14 +38,39 @@ def init_i18n(argv0: str) -> gettext.NullTranslations:
     return trans
 
 
+def _read_version_file(path: Path) -> str | None:
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    if not text:
+        return None
+    return text.splitlines()[0].strip().lstrip("v")
+
+
 def program_version() -> str:
+    """Resolve version without reading unrelated ``bindir/VERSION`` files.
+
+    ``/usr/bin/VERSION`` belongs to other packages (e.g. bind9-stats); never
+    treat a sibling of the installed binary as ours.
+    """
     env = os.environ.get("PAR2DO_VERSION")
     if env:
         return env.strip().lstrip("v")
+
     here = Path(__file__).resolve().parent
-    for candidate in (here / "VERSION", here.parent / "VERSION"):
-        if candidate.is_file():
-            return candidate.read_text(encoding="utf-8").splitlines()[0].strip().lstrip("v")
+    # Dev layouts: src/par2do.py or build/par2do → repo-root VERSION.
+    if here.name in ("src", "build"):
+        ver = _read_version_file(here.parent / "VERSION")
+        if ver:
+            return ver
+
+    # Packaged: $prefix/bin/par2do → $prefix/share/par2do/VERSION.
+    if here.name == "bin":
+        ver = _read_version_file(here.parent / "share" / "par2do" / "VERSION")
+        if ver:
+            return ver
+
     return "dev"
 
 
@@ -86,8 +111,12 @@ def usage(out: TextIO) -> None:
     out.write(_("document body uses the sans stack (default)\n"))
     out.write("  -T, --serif        ")
     out.write(_("document body uses the serif stack\n"))
-    out.write("  -m, --monospace    ")
+    out.write("  -M, --monospace    ")
     out.write(_("document body uses the monospace stack\n"))
+    out.write("  -m, --margin SPEC  ")
+    out.write(
+        _("CSS margin shorthand T[,R[,B[,L]]] (default unit mm)\n")
+    )
     out.write("      --font-size SIZE")
     out.write(_("body font-size (CSS length; default unit pt, default 11)\n"))
     out.write("      --font-weight W ")
@@ -102,7 +131,7 @@ def usage(out: TextIO) -> None:
     out.write(_("show less logging messages\n"))
     out.write("  -h, --help         ")
     out.write(_("display this help and exit\n"))
-    out.write("      --version      ")
+    out.write("  version, --version ")
     out.write(_("output version information and exit\n"))
     out.write("\n")
     out.write(
@@ -211,6 +240,8 @@ class PrintStyle:
     # Raw CLI strings; parsed when building DocFonts / forwarding flags.
     font_size: str | None = None
     font_weight: str | None = None
+    # CSS margin shorthand T[,R[,B[,L]]] (default unit mm); label tools parse.
+    margin: str | None = None
 
 
 def _select_label_backend() -> tuple[str, str, list[str]] | None:
@@ -290,7 +321,9 @@ def _print_via_label(
         cmd = list(base_cmd)
         if preview:
             cmd.append("--preview")
-        cmd.extend(["--scale", "fit"])
+        # Do not force --scale: label tools default to none for documents
+        # (fit for images). Forcing fit on .md was shrinking/odd rasters vs
+        # plain `aclas print file.md`.
         # Only forward non-default face flags (older tools may lack --sans).
         if style.body == "serif":
             cmd.append("--serif")
@@ -300,6 +333,8 @@ def _print_via_label(
             cmd.extend(["--font-size", style.font_size])
         if style.font_weight:
             cmd.extend(["--font-weight", style.font_weight])
+        if style.margin:
+            cmd.extend(["--margin", style.margin])
         cmd.append(tmp_path)
         if verbose > 0:
             print(f"{program}: {' '.join(cmd)}", file=sys.stderr)
@@ -530,10 +565,15 @@ def main(argv: list[str]) -> int:
     init_i18n(argv[0])
     program = os.path.basename(argv[0]) or "par2do"
 
+    # Bare `version` (like xprinter/aclas), before getopt treats it as a FILE.
+    if argv[1:] == ["version"]:
+        version(sys.stdout)
+        return 0
+
     try:
         opts, files = getopt.gnu_getopt(
             argv[1:],
-            "t:o:pPgTmxvqh",
+            "t:o:pPgTMm:xvqh",
             [
                 "toc-offset=",
                 "nested",
@@ -545,6 +585,7 @@ def main(argv: list[str]) -> int:
                 "sans",
                 "serif",
                 "monospace",
+                "margin=",
                 "font-size=",
                 "font-weight=",
                 "checked",
@@ -566,6 +607,7 @@ def main(argv: list[str]) -> int:
     body_face: BodyFace | None = None
     font_size: str | None = None
     font_weight: str | None = None
+    margin: str | None = None
     checked = False
     verbose = 0
 
@@ -608,23 +650,25 @@ def main(argv: list[str]) -> int:
             if body_face is not None and body_face != "sans":
                 return _error(
                     program,
-                    _("cannot combine --sans, -T/--serif, and -m/--monospace"),
+                    _("cannot combine --sans, -T/--serif, and -M/--monospace"),
                 )
             body_face = "sans"
         elif opt in ("-T", "--serif"):
             if body_face is not None and body_face != "serif":
                 return _error(
                     program,
-                    _("cannot combine --sans, -T/--serif, and -m/--monospace"),
+                    _("cannot combine --sans, -T/--serif, and -M/--monospace"),
                 )
             body_face = "serif"
-        elif opt in ("-m", "--monospace"):
+        elif opt in ("-M", "--monospace"):
             if body_face is not None and body_face != "mono":
                 return _error(
                     program,
-                    _("cannot combine --sans, -T/--serif, and -m/--monospace"),
+                    _("cannot combine --sans, -T/--serif, and -M/--monospace"),
                 )
             body_face = "mono"
+        elif opt in ("-m", "--margin"):
+            margin = arg
         elif opt == "--font-size":
             font_size = arg
         elif opt == "--font-weight":
@@ -673,6 +717,7 @@ def main(argv: list[str]) -> int:
             body=body_face or "sans",
             font_size=font_size,
             font_weight=font_weight,
+            margin=margin,
         )
         if style.font_size is not None or style.font_weight is not None:
             # Validate early (same parsers labelutils uses).

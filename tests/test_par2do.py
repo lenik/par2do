@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import io
+import os
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
 
-from par2do import main
+from par2do import main, program_version
 from parlang import NestMode, convert, detect_mode, parse_parlang, to_markdown
 
 
@@ -169,6 +170,37 @@ class CliTests(unittest.TestCase):
                 "# Hi\n\n## Sec\n- [ ] one\n",
             )
 
+    def test_version_flag(self) -> None:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = main(["par2do", "--version"])
+        self.assertEqual(rc, 0)
+        self.assertTrue(buf.getvalue().startswith("par2do "))
+
+    def test_bare_version(self) -> None:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = main(["par2do", "version"])
+        self.assertEqual(rc, 0)
+        self.assertTrue(buf.getvalue().startswith("par2do "))
+        self.assertNotIn("No such file", buf.getvalue())
+
+    def test_program_version_ignores_bindir_sibling(self) -> None:
+        # Simulate /usr/bin/par2do next to an unrelated /usr/bin/VERSION.
+        with TemporaryDirectory() as tmp:
+            bindir = Path(tmp) / "bin"
+            sharedir = Path(tmp) / "share" / "par2do"
+            bindir.mkdir(parents=True)
+            sharedir.mkdir(parents=True)
+            (bindir / "VERSION").write_text("9.9.9\n", encoding="utf-8")
+            (sharedir / "VERSION").write_text("0.0.8\n", encoding="utf-8")
+            fake_script = bindir / "par2do"
+            fake_script.write_text("# stub\n", encoding="utf-8")
+            with patch("par2do.__file__", str(fake_script)):
+                with patch.dict(os.environ, {}, clear=False):
+                    os.environ.pop("PAR2DO_VERSION", None)
+                    self.assertEqual(program_version(), "0.0.8")
+
     def test_force_indented(self) -> None:
         # Nested-looking text forced as indented still parses line-wise.
         text = "A\n\nB\n"
@@ -239,9 +271,9 @@ class CliTests(unittest.TestCase):
             ]
             self.assertEqual(len(print_calls), 1)
             args = print_calls[0]
-            self.assertEqual(args[2:4], ["--scale", "fit"])
+            self.assertNotIn("--scale", args)
             self.assertNotIn("--sans", args)
-            self.assertTrue(args[4].endswith(".md"))
+            self.assertTrue(args[2].endswith(".md"))
 
 
     def test_print_forwards_font_size_and_weight(self) -> None:
@@ -289,6 +321,43 @@ class CliTests(unittest.TestCase):
             self.assertIn("--font-weight", args)
             self.assertEqual(args[args.index("--font-weight") + 1], "light")
 
+    def test_print_forwards_margin_and_monospace(self) -> None:
+        with TemporaryDirectory() as tmp:
+            inp = Path(tmp) / "in.par"
+            inp.write_text("Hi\n\nSec\n    one\n", encoding="utf-8")
+            ok = MagicMock(returncode=0, stdout="", stderr="")
+            handlers = [
+                (["/usr/bin/aclas", "list"], ok),
+                (["/usr/bin/aclas", "status", "-q"], ok),
+                (["/usr/bin/aclas", "print"], ok),
+            ]
+            with (
+                patch(
+                    "par2do.shutil.which",
+                    side_effect=self._which_map({"aclas": "/usr/bin/aclas"}),
+                ),
+                patch(
+                    "par2do.subprocess.run",
+                    side_effect=self._run_by_argv(handlers),
+                ) as run,
+                redirect_stdout(io.StringIO()),
+            ):
+                rc = main(
+                    ["par2do", "-p", "-M", "-m", "2mm", str(inp)]
+                )
+            self.assertEqual(rc, 0)
+            print_calls = [
+                c.args[0]
+                for c in run.call_args_list
+                if c.args and c.args[0][:2] == ["/usr/bin/aclas", "print"]
+            ]
+            self.assertEqual(len(print_calls), 1)
+            args = print_calls[0]
+            self.assertIn("--monospace", args)
+            self.assertIn("--margin", args)
+            self.assertEqual(args[args.index("--margin") + 1], "2mm")
+            self.assertNotIn("--scale", args)
+
     def test_print_forwards_serif_face(self) -> None:
         with TemporaryDirectory() as tmp:
             inp = Path(tmp) / "in.par"
@@ -317,10 +386,8 @@ class CliTests(unittest.TestCase):
                 for c in run.call_args_list
                 if c.args and c.args[0][:2] == ["/usr/bin/xprinter", "print"]
             ]
-            self.assertEqual(
-                print_calls[0][2:5],
-                ["--scale", "fit", "--serif"],
-            )
+            self.assertEqual(print_calls[0][2], "--serif")
+            self.assertTrue(print_calls[0][3].endswith(".md"))
 
     def test_print_falls_back_to_aclas(self) -> None:
         with TemporaryDirectory() as tmp:
@@ -363,8 +430,9 @@ class CliTests(unittest.TestCase):
                 if c.args and c.args[0][:2] == ["/usr/bin/aclas", "print"]
             ]
             self.assertEqual(len(print_calls), 1)
-            self.assertEqual(print_calls[0][2:4], ["--scale", "fit"])
+            self.assertNotIn("--scale", print_calls[0])
             self.assertNotIn("--sans", print_calls[0])
+            self.assertTrue(print_calls[0][2].endswith(".md"))
 
     def test_print_skips_cups_without_generic(self) -> None:
         with TemporaryDirectory() as tmp:
@@ -499,16 +567,11 @@ class CliTests(unittest.TestCase):
             ]
             self.assertEqual(len(print_calls), 1)
             self.assertEqual(
-                print_calls[0][:5],
-                [
-                    "/usr/bin/xprinter",
-                    "print",
-                    "--preview",
-                    "--scale",
-                    "fit",
-                ],
+                print_calls[0][:3],
+                ["/usr/bin/xprinter", "print", "--preview"],
             )
-            self.assertTrue(print_calls[0][5].endswith(".md"))
+            self.assertNotIn("--scale", print_calls[0])
+            self.assertTrue(print_calls[0][3].endswith(".md"))
 
     def test_print_preview_uses_preview_on_aclas(self) -> None:
         with TemporaryDirectory() as tmp:
@@ -548,15 +611,10 @@ class CliTests(unittest.TestCase):
             ]
             self.assertEqual(len(print_calls), 1)
             self.assertEqual(
-                print_calls[0][:5],
-                [
-                    "/usr/bin/aclas",
-                    "print",
-                    "--preview",
-                    "--scale",
-                    "fit",
-                ],
+                print_calls[0][:3],
+                ["/usr/bin/aclas", "print", "--preview"],
             )
+            self.assertNotIn("--scale", print_calls[0])
             # Preview must inherit stdio (no capture_output) so the viewer can
             # launch like a direct `aclas print --preview` invocation.
             preview_kwargs = [

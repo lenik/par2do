@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 # Copyright (C) 2026 Lenik <par2do@bodz.net>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Simple parlang (aka packup) outline parsing and markdown conversion."""

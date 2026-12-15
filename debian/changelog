@@ -1,3 +1,17 @@
+par2do (0.0.8) unstable; urgency=medium
+
+  * Use #!/usr/bin/python3 so an active venv cannot hide
+    python3-labelutils from -P/--print-preview.
+  * Accept bare `version` (like xprinter); install VERSION under
+    /usr/share/par2do and never read bindir/VERSION (bind9-stats).
+  * Rename -m/--monospace to -M/--monospace; add -m/--margin and
+    forward it to label tools.
+  * print: stop forcing --scale fit so -p matches plain
+    `aclas print file.md` document defaults (avoids odd rasters /
+    on-paper unsupported-command noise).
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 15 Dec 2026 21:52:13 +0800
+
 par2do (0.0.7) unstable; urgency=medium
 
   * Add --font-size SIZE and --font-weight WEIGHT; forward to label

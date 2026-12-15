@@ -78,6 +78,12 @@ install_data(
     install_dir: pkgdocdir,
 )
 
+# Runtime version for /usr/bin/par2do (not bindir/VERSION — name collision).
+install_data(
+    'VERSION',
+    install_dir: datadir / meson.project_name(),
+)
+
 custom_target(
     'par2do-man',
     input: 'man/par2do.adoc',

@@ -72,7 +72,8 @@ Responsive design fixes
 | `-p`, `--print` | 经 xprinter/aclas 下传打印；或 `-g` 用 labelutils 渲染后送 CUPS |
 | `-P`, `--print-preview` | PDF 预览；配合 `-o FILE` 写入该 PDF（否则打开查看器） |
 | `-g`, `--generic` | 配合 `-p`：labelutils 渲染 PDF，再 `lp` 到 CUPS |
-| `--sans` / `-T`/`--serif` / `-m`/`--monospace` | 正文字体栈（下传给 labelutils / 标签工具） |
+| `--sans` / `-T`/`--serif` / `-M`/`--monospace` | 正文字体栈（下传给 labelutils / 标签工具） |
+| `-m`/`--margin` | CSS 页边距简写（下传给标签工具） |
 | `--font-size` _SIZE_ | 正文字号（CSS 长度，默认单位 pt） |
 | `--font-weight` _WEIGHT_ | 字重（`light`/`bold`/… 或 `100`..`900`） |
 | `-x`, `--checked` | 输出 `- [x]` 而非 `- [ ]` |

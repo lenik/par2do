@@ -65,10 +65,10 @@ todos; runs of `1.`-style numbers are renumbered in order inside each section.
 *-p, --print*::
   Convert the outline to Markdown, then print. Prefers a label tool
   (*xprinter*(1), then *aclas*(1) when `list` / `status -q` succeed) and
-  passes `print --scale fit` plus non-default face flags (`--serif` /
-  `--monospace`) so those tools render via *labelutils*. Does not write
-  Markdown to standard output; use *-o* if a Markdown file copy is also
-  needed.
+  passes non-default face / margin flags (`--serif`, `--monospace`,
+  `--margin`) so those tools render via *labelutils* (document scale
+  defaults match a direct `aclas print file.md`). Does not write Markdown
+  to standard output; use *-o* if a Markdown file copy is also needed.
 
 *-P, --print-preview*::
   Same conversion, then PDF preview: with *-o*, write that PDF via
@@ -86,8 +86,12 @@ todos; runs of `1.`-style numbers are renumbered in order inside each section.
 *-T, --serif*::
   Document body uses the serif stack.
 
-*-m, --monospace*::
+*-M, --monospace*::
   Document body uses the monospace stack.
+
+*-m, --margin* _SPEC_::
+  CSS margin shorthand _T[,R[,B[,L]]]_ (default unit *mm*). Forwarded to
+  label tools as `--margin`.
 
 *--font-size* _SIZE_::
   Body font-size (CSS length; default unit *pt*, default *11*). Forwarded to
@@ -112,7 +116,7 @@ todos; runs of `1.`-style numbers are renumbered in order inside each section.
 *-h, --help*::
   Print a usage summary and exit successfully.
 
-*--version*::
+*version*, *--version*::
   Print version and license information and exit successfully.
 
 == Exit status

@@ -15,7 +15,7 @@ _par2do()
 	esac
 
 	if [[ $cur == -* ]]; then
-		COMPREPLY=($(compgen -W '--toc-offset --nested --indented --output --print --print-preview --generic --sans --serif --monospace --font-size --font-weight --checked --verbose --quiet --help --version' -- "$cur"))
+		COMPREPLY=($(compgen -W '--toc-offset --nested --indented --output --print --print-preview --generic --sans --serif --monospace --margin --font-size --font-weight --checked --verbose --quiet --help --version' -- "$cur"))
 		return
 	fi
 
