@@ -52,6 +52,7 @@ meson install -C build --destdir=%{buildroot}
 %{_datadir}/bash-completion/completions/par2do
 %{_mandir}/man1/par2do.1*
 %{_datadir}/doc/%{name}/
+%{_datadir}/par2do/
 %{_datadir}/locale/*/LC_MESSAGES/par2do.mo
 
 %changelog
